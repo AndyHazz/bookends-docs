@@ -1,0 +1,76 @@
+---
+description: Every key you can test in an [if:...] block, with its values.
+---
+# Condition keys
+
+Every key you can test in an `[if:...]` block. For how the blocks work, see [Show and hide with conditions](../lines/conditionals.md).
+
+| Condition | Values | Description |
+|-----------|--------|-------------|
+| `wifi` | on / off | Wi-Fi radio state |
+| `connected` | yes / no | Network connection state |
+| `batt` | 0-100 | Battery percentage |
+| `charging` | yes / no | Charging or charged |
+| `book_pct` | 0-100 | Book progress percentage (matches `%book_pct`) |
+| `book_pct_left` | 0-100 | Book percentage remaining (matches `%book_pct_left`) |
+| `chap_pct` | 0-100 | Chapter progress percentage (matches `%chap_pct`) |
+| `chap_pct_left` | 0-100 | Chapter percentage remaining (matches `%chap_pct_left`) |
+| `chap_num` | 1-N | Current chapter number (matches `%chap_num`) |
+| `chap_count` | count | Total chapter count, 0 for chapterless books (matches `%chap_count`) |
+| `chap_read` | count | Pages read in current chapter (matches `%chap_read`) |
+| `chap_pages` | count | Total pages in current chapter (matches `%chap_pages`) |
+| `chap_pages_left` | count | Pages left in current chapter (matches `%chap_pages_left`) |
+| `chap_time_left` | minutes | Estimated time left in chapter (matches `%chap_time_left`) - needs statistics plugin |
+| `book_time_left` | minutes | Estimated time left in book (matches `%book_time_left`) - needs statistics plugin |
+| `chap_time_left_h` | hours | Whole hours left in chapter (matches `%chap_time_left_h`) - needs statistics plugin |
+| `chap_time_left_m` | 0-59 | Minutes part of the time left in chapter (matches `%chap_time_left_m`) |
+| `book_time_left_h` | hours | Whole hours left in book (matches `%book_time_left_h`) - needs statistics plugin |
+| `book_time_left_m` | 0-59 | Minutes part of the time left in book (matches `%book_time_left_m`) |
+| `book_read_time` | minutes | Total time spent reading this book (matches `%book_read_time`) - needs statistics plugin |
+| `page_num` | 1-N | Current page number (matches `%page_num`) |
+| `page_count` | count | Total page count (matches `%page_count`) |
+| `pages_left` | count | Pages left in book (matches `%pages_left`) |
+| `highlights` | count | Number of highlights in this book (matches `%highlights`) |
+| `notes` | count | Number of notes in this book (matches `%notes`) |
+| `bookmarks` | count | Number of bookmarks in this book (matches `%bookmarks`) |
+| `speed` | pages/hr | Reading speed |
+| `session` | minutes | Session reading time (skip-aware) |
+| `session_time` | minutes | Alias for `session`, matching the `%session_time` token name |
+| `session_pages` | count | Session pages read (skip-aware) |
+| `session_pages_advanced` | count | Pages advanced this session (matches `%session_pages_advanced`) |
+| `pages_today` | count | Pages read today across all books (skip-aware) |
+| `time_today` | minutes | Reading time today across all books |
+| `avg_page_time` | seconds | Average time per page |
+| `book_pages_read` | count | Lifetime skip-aware pages read of this book |
+| `book_pct_read` | 0-100 | Book read percentage, skip-aware (complements position-based `book_pct`) |
+| `days_reading_book` | count | Distinct days you've read this book |
+| `pages_per_day` | count | Pages per reading day for this book |
+| `page` | odd / even | Current page parity, counted through the book |
+| `chap_page` | odd / even | Parity of the page **within the chapter**, following `%chap_read`. Use this to alternate a line, so it restarts at each chapter rather than keeping the book's phase |
+| `light` | on / off | Frontlight state |
+| `warmth` | 0-100 | Frontlight warmth (only on devices with natural light) |
+| `format` | EPUB / PDF / CBZ… | Document format |
+| `time` | HH:MM (24h) | Time of day |
+| `day` | Mon-Sun | Day of week |
+| `invert` | yes / no | Page-turn direction flipped |
+| `title` | string | Book title (matches `%title`) - test with `[if:not title]` or `[if:title="A Book"]` |
+| `author` | string | Author (matches `%author`) |
+| `series` | string | Series, e.g. `"Foo #2"` (matches `%series`) - empty when not in a series |
+| `series_name` | string | Series name without index (matches `%series_name`) |
+| `series_num` | string | Series index, e.g. `"2"` (matches `%series_num`) |
+| `lang` | string | Document language code, e.g. `"en"` (matches `%lang`) |
+| `genre` | string | First genre (matches `%genre`) |
+| `genres` | string | All genres, comma-separated (matches `%genres`). `[if:not genres]` means "no genres set" |
+| `filename` | string | File name without extension (matches `%filename`) |
+| `chap_title` | string | Current chapter title (matches `%chap_title`) |
+| `chap_title_1` | string | Chapter title at depth 1 (matches `%chap_title_1`) |
+| `chap_title_2` | string | Chapter title at depth 2 (matches `%chap_title_2`) |
+| `chap_title_3` | string | Chapter title at depth 3 (matches `%chap_title_3`) |
+
+String predicates evaluate as falsy when the string is empty, so `[if:not series]` means "book isn't in a series" and `[if:chap_title_2]` means "we're in a sub-chapter at depth 2". For exact-match comparisons, wrap multi-word values in double quotes - e.g. `[if:author="J.R.R. Tolkien"]` or `[if:title!="Untitled"]`.
+
+> **Keep the separating space inside the block.** A hidden `[if:…][/if]` is replaced by nothing at all, so any space you leave *outside* it survives into the output and shows up as a stray indent - visible as uneven margins on a centred or right-aligned position. Write `[if:chap_time_left_h>0]%chap_time_left_h hr(s) [/if]%chap_time_left_m min(s)` (space before `[/if]`), not `[if:…]%chap_time_left_h hr(s)[/if] %chap_time_left_m min(s)`.
+
+> Legacy predicate names (`chapters`, `chapter_pct`, `chapter_title`, `percent`, `pages`) still evaluate - they're aliased to their v5 equivalents automatically.
+
+The right-hand side of a comparison can reference another state value with `@`. For example, `[if:chap_title_1!=@title]` is true when the depth-1 chapter title differs from the book title - useful for hiding duplicate headings when a book's only top-level TOC entry is the title itself. Any `@key` that doesn't exist in the state table resolves to an empty string.

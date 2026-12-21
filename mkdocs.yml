@@ -1,0 +1,118 @@
+site_name: Bookends
+site_description: Your own status bar for KOReader. Page numbers, progress bars, clocks and reading stats, anywhere on the page.
+site_url: https://andyhazz.github.io/bookends-docs/
+repo_url: https://github.com/AndyHazz/bookends.koplugin
+repo_name: GitHub
+edit_uri: ""
+copyright: Bookends is free software (AGPL-3.0). These pages are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+
+theme:
+  name: material
+  custom_dir: overrides
+  logo: assets/logo-mark.svg
+  favicon: assets/favicon.svg
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: bs/moon
+        name: Dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: bs/sun
+        name: Light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - navigation.tracking
+    - navigation.instant
+    - navigation.instant.progress
+    - search.suggest
+    - search.highlight
+    - toc.follow
+    # no content.tooltips: Material's tooltips can't be dismissed with Escape
+    # and vanish when the pointer moves onto them (WCAG 1.4.13); plain
+    # browser titles are fine
+    - content.code.copy
+  icon:
+    repo: fontawesome/brands/github
+    search: bs/search
+
+hooks:
+  - hooks/clips.py
+  - hooks/repo_facts.py
+
+extra_css:
+  - stylesheets/bookends.css
+extra_javascript:
+  - javascripts/clips.js
+  - javascripts/tabs.js
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - def_list
+  - tables
+  - footnotes
+  - abbr
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.critic
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Home: index.md
+  - Get started:
+      - get-started/index.md
+      - Install Bookends: get-started/install.md
+      - Your first line: get-started/first-line.md
+      - "Replace KOReader's status bar": get-started/stock-status-bar.md
+  - Presets:
+      - The preset library: presets/index.md
+      - A preset for each file type: presets/file-types.md
+  - Write your lines:
+      - lines/index.md
+      - The line editor: lines/editor.md
+      - Formatting inside a line: lines/formatting.md
+      - Show and hide with conditions: lines/conditionals.md
+      - Progress bars: lines/progress-bars.md
+      - Symbols: lines/symbols.md
+      - Fonts: lines/fonts.md
+  - Gestures and more:
+      - settings/index.md
+      - Gestures: settings/gestures.md
+      - With Bookshelf: settings/bookshelf.md
+  - Reference:
+      - reference/index.md
+      - Tokens: reference/tokens.md
+      - Condition keys: reference/conditions.md
+      - Settings: reference/settings.md
+      - "KOReader's status bar, item by item": reference/stock-status-bar.md
+      - "What's new": reference/whats-new.md
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/AndyHazz/bookends.koplugin
+      name: Bookends on GitHub
