@@ -74,12 +74,12 @@
       if (t === "(") { var v = or(); i++; return v; }
       if (t === "not") return !atom();
       var m = /^([\w{}@.-]+?)(!=|<=|>=|=|<|>)(.*)$/.exec(t);
-      if (!m) return truthy(st[t]);
+      if (!m) return truthy(stateOf(st, t));
       var rhs = m[3];
       if (rhs === "" && toks[i] && toks[i][0] === '"') rhs = toks[i++];
       if (rhs[0] === '"') rhs = rhs.slice(1, -1);
       else if (rhs[0] === "@") rhs = st[rhs.slice(1)] === undefined ? "" : st[rhs.slice(1)];
-      var lhs = st[m[1]];
+      var lhs = stateOf(st, m[1]);
       if (lhs === undefined) return m[2] === "!=";
       if (m[2] === "=") return String(lhs) === String(rhs);
       if (m[2] === "!=") return String(lhs) !== String(rhs);
@@ -102,6 +102,24 @@
     return text;
   }
 
+  // The plugin's older names, still common in the gallery: one-letter tokens
+  // (%A, %T, %c) and the v4 condition names. Same tables as bookends_tokens.lua.
+  var TOKEN_ALIAS = {
+    A: "author", T: "title", S: "series", C: "chap_title", J: "chap_count", j: "chap_num",
+    p: "book_pct", P: "chap_pct", c: "page_num", t: "page_count", L: "pages_left", l: "chap_pages_left",
+    g: "chap_read", G: "chap_pages", k: "time_12h", K: "time_24h", d: "date", D: "date_long", n: "date_numeric",
+    w: "weekday", a: "weekday_short", R: "session_time", s: "session_pages", r: "speed", E: "book_read_time",
+    h: "chap_time_left", H: "book_time_left", b: "batt", B: "batt_icon", W: "wifi", V: "invert",
+    f: "light", F: "warmth", m: "mem", M: "ram", v: "disk", N: "filename", i: "lang", o: "format",
+    q: "highlights", Q: "notes", x: "bookmarks", X: "annotations"
+  };
+  var STATE_ALIAS = {
+    chapters: "chap_count", chapter: "chap_num", chapter_pct: "chap_pct", chapter_title: "chap_title",
+    chapter_title_1: "chap_title_1", chapter_title_2: "chap_title_2", chapter_title_3: "chap_title_3",
+    percent: "book_pct", pages: "session_pages"
+  };
+  function stateOf(st, k) { return st[STATE_ALIAS.hasOwnProperty(k) ? STATE_ALIAS[k] : k]; }
+
   // ---------------------------------------------------------------- one line
   var BAR = "\u0000";
   // Returns a DOM node for the line, or null when the plugin would hide it.
@@ -114,6 +132,8 @@
       var name = n1 || n2;
       if (name === "bar") { hasBar = true; barSpec = (b1 || b2 || "").replace(/[{}]/g, ""); return BAR; }
       if (name === "spacer") return "\u0001";
+      if (name.length === 1 && TOKEN_ALIAS.hasOwnProperty(name)) name = TOKEN_ALIAS[name];
+      else if (/^C\d$/.test(name)) name = "chap_title_" + name.charAt(1);
       sawToken = true;
       var v = s[name];
       if (v === undefined) { // unknown here: a longer name may start with a known one
