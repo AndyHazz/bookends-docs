@@ -1,31 +1,42 @@
 ---
 title: Bookends for KOReader
-description: Your own status bar for KOReader. Page numbers, progress bars, clocks and reading stats, anywhere on the page.
+description: Customisable text overlays for KOReader. Page numbers, reading stats, progress bars, clocks and more, anywhere on the reading screen.
 hide:
   - navigation
   - toc
 ---
 
-<div class="bs-hero" markdown>
-
-<div markdown>
-
-<span class="tag">Bookends for KOReader</span>
-
-# Your page, your way.
-
-<span class="hand">a status bar you write yourself</span>
-
-<p class="lead">Bookends puts page numbers, progress bars, clocks and reading stats anywhere on the reading screen. Pick a ready-made preset, or write each line yourself.</p>
-
-[Get started](get-started/index.md){ .md-button .md-button--primary }
-[Browse the tokens](reference/tokens.md){ .md-button }
-
+<div class="be-hero">
+<div class="be-frame">
+<div class="be-hero__page" data-be-hero>
+<div data-be-pos="tl" data-be-line="%title"></div>
+<div data-be-pos="tc" data-be-line="%weekday, %date"></div>
+<div data-be-pos="tr" data-be-line="%time_12h"></div>
+<div class="be-hero__mid">
+<h1>Bookends</h1>
+<p>Customisable text overlays for KOReader.</p>
+<a class="md-button md-button--primary" href="get-started/">Get started</a>
+<a class="md-button" href="presets/gallery/">Browse the gallery</a>
+</div>
+<div data-be-pos="bl" data-be-line="%chap_title"></div>
+<div data-be-pos="bc" data-be-from="try" data-be-line="Page %page_num of %page_count"></div>
+<div data-be-pos="br" data-be-line="%book_pct"></div>
+</div>
+</div>
+<div class="be-try">
+<label for="be-try">Write the bottom line yourself</label>
+<input id="be-try" type="text" value="Page %page_num of %page_count" spellcheck="false" autocomplete="off">
+<div class="be-try__examples">
+<span>Or try:</span>
+<button type="button" data-be-example="%book_pct %bar">%book_pct %bar</button>
+<button type="button" data-be-example="[b]%chap_title[/b] - %chap_pages_left pages left">[b]%chap_title[/b] - %chap_pages_left pages left</button>
+<button type="button" data-be-example="[if:time>22:00]Past ten. [/if]%chap_time_left left in chapter">[if:time&gt;22:00]Past ten. [/if]%chap_time_left left in chapter</button>
+<button type="button" data-be-example="%highlights highlight(s), %bookmarks bookmark(s)">%highlights highlight(s), %bookmarks bookmark(s)</button>
+</div>
+</div>
 </div>
 
-!still main-menu | alt: The Bookends menu open over a book, with a status line at the top and bottom of the page.
-
-</div>
+Bookends puts page numbers, reading stats, progress bars, clocks and more anywhere on the reading screen. Each of the six positions around the page holds lines of text that you write, with tokens such as `%page_num` standing in for live values. The frame above works the same way.
 
 ## Find your way in
 
@@ -37,13 +48,13 @@ hide:
 
     [Get started](get-started/index.md)
 
--   **Just want it to look good**
+-   **Looking for a ready-made layout**
 
-    Try presets shared by other readers, live on your own book.
+    See what other readers have shared, here or on your device.
 
-    [The preset library](presets/index.md)
+    [Browse the gallery](presets/gallery.md)
 
--   **Build your own**
+-   **Building your own**
 
     Tokens, conditions, bars, fonts and colours.
 
@@ -57,16 +68,18 @@ hide:
 
 </div>
 
-## What it looks like
+## On the device
 
-<div class="grid" markdown>
+<div class="be-stills" markdown>
 
-!still line-editor | The line editor, with a live preview as you type
+!still main-menu | The Bookends menu, with a line in each position
 
-!still preset-gallery | The gallery of presets shared by other readers
+!still line-editor | The line editor: changes show on the page as you type
+
+!still preset-gallery | The gallery in the preset library
 
 </div>
 
-## Works with Bookshelf
+## With Bookshelf
 
 Bookends is the reading-screen companion to [Bookshelf](https://andyhazz.github.io/bookshelf-docs/), a home screen for KOReader. Each works on its own, and they share the same tokens.

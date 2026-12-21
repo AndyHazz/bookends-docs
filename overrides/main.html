@@ -12,7 +12,7 @@
   </script>
   {% endif %}
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@800&family=Roboto+Condensed:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Noto+Sans:ital,wght@0,400..700;1,400..700&display=swap">
   {% set image = config.site_url ~ "assets/social.png" %}
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% if page and page.title and not page.is_homepage %}{{ page.title }} - {% endif %}{{ config.site_name }}">
@@ -21,66 +21,4 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{{ image }}">
   <link rel="alternate icon" type="image/png" href="{{ 'assets/favicon.png' | url }}">
-{% endblock %}
-
-
-{% block scripts %}
-  {{ super() }}
-  {% if config.extra.cf_analytics_token %}
-  {#- Cloudflare Web Analytics: page views, no cookies, nothing personal
-      stored. Its beacon follows Material's in-page navigation (SPA mode). -#}
-  <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon='{"token": "{{ config.extra.cf_analytics_token }}", "spa": true}'></script>
-  {% endif %}
-  <script src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>
-  <script>
-    // Draw the Ko-fi button once. Material's instant navigation swaps pages
-    // without a reload and runs this again, which drew a fresh (broken) copy
-    // of the widget on every page visited.
-    if (!window.__bsKofiDrawn && window.kofiWidgetOverlay) {
-      window.__bsKofiDrawn = true;
-      kofiWidgetOverlay.draw('andyhazz', {
-        'type': 'floating-chat',
-        'floating-chat.donateButton.text': 'Insert coffee',
-        'floating-chat.donateButton.background-color': '#ff38b8',
-        'floating-chat.donateButton.text-color': '#fff'
-      });
-    }
-    // Ko-fi's frames ask for "color-scheme: auto", which isn't a value, so the
-    // frame and the page can disagree about light and dark. When they do, a
-    // browser paints the frame opaque: the white block seen behind the button
-    // on phones. Give the frame, inside and out, the page's own scheme, and
-    // follow the light/dark switch.
-    if (!window.__bsKofiScheme) {
-      window.__bsKofiScheme = true;
-      var bsKofiScheme = function () {
-        var scheme = document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark" : "light";
-        document.querySelectorAll('iframe[id^="kofi-wo-container"]').forEach(function (f) {
-          f.style.colorScheme = scheme;
-          f.style.background = "transparent";
-          try {
-            var d = f.contentDocument;
-            if (d && d.documentElement) {
-              d.documentElement.style.colorScheme = scheme;
-              d.documentElement.style.background = "transparent";
-            }
-          } catch (e) {}
-        });
-      };
-      [300, 1200, 3000, 6000].forEach(function (t) { setTimeout(bsKofiScheme, t); });
-      new MutationObserver(bsKofiScheme).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
-    }
-    // On phones the button tucks away while you scroll down to read and comes
-    // back when you scroll up, as browser toolbars do.
-    if (!window.__bsKofiScroll) {
-      window.__bsKofiScroll = true;
-      var lastY = window.scrollY;
-      window.addEventListener("scroll", function () {
-        var y = window.scrollY, d = y - lastY;
-        if (Math.abs(d) < 8) return;
-        document.documentElement.classList.toggle("bs-kofi-hidden", d > 0 && y > 80);
-        lastY = y;
-      }, { passive: true });
-    }
-  </script>
 {% endblock %}

@@ -15,7 +15,7 @@ Pages are Markdown in `docs/`. A few shortcodes, handled by `hooks/clips.py`:
 
 | Line | Becomes |
 |------|---------|
-| `!clip name \| title` | `docs/clips/name.mp4` in an e-reader frame, looping while on screen |
+| `!clip name \| title` | `docs/clips/name.mp4`, framed (the player script from bookshelf-docs is not carried over yet) |
 | `!still name \| caption` | `docs/stills/name.png` (or .jpg/.webp) in the same frame |
 | `!shot name \| caption` | a cropped screenshot, `docs/shots/name.webp` |
 | `**Bookends > Bookends settings**` | a breadcrumb of pills |
