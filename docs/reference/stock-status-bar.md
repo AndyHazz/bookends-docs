@@ -22,13 +22,12 @@ Bookends covers the same information as KOReader's built-in status bar, often wi
 | Plugin status (Bluetooth, timer, …) | `%plugin_content` (dynamic) |
 | Frontlight brightness | `%light` |
 | Frontlight warmth | `%warmth` |
-| Memory usage | `%mem` (%) / `%ram` (MiB) |
+| Memory usage | `%ram` (MiB). `%mem` adds the whole system's use as a percentage |
 | Book title / author | `%title` / `%author` |
 | Current chapter title | `%chap_title` (also `%chap_title_1`…`%chap_title_9` by depth) |
-| Bookmark count | `%bookmarks` |
-| Highlight count | `%highlights` |
-| Note count | `%notes` |
-| **Total annotations** | `%annotations` |
-| **Page-turning inverted** | `%invert` (also `[if:invert=yes]`) |
+| Bookmark count (all annotations) | `%annotations` |
+| Page-turning inverted | `%invert` (also `[if:invert=yes]`) |
 
-Bookends' six-zone positioning model replaces stock's `dynamic_filler` layout. Stock's `additional_content` plugin hook is exposed as the `%plugin_content` token (see Device tokens above), so plugins like `kobo.koplugin` and `readtimer.koplugin` keep working when the stock bar is disabled.
+Bookends' six-zone positioning model replaces stock's `dynamic_filler` layout. Stock's `additional_content` plugin hook is exposed as the `%plugin_content` token (see [Device tokens](tokens.md#device)), so plugins like `kobo.koplugin` and `readtimer.koplugin` keep working when the stock bar is disabled.
+
+Bookends also splits the annotation count into `%bookmarks`, `%highlights` and `%notes`, which the stock bar can't.

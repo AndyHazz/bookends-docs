@@ -23,9 +23,9 @@ Every key you can test in an `[if:...]` block. For how the blocks work, see [Sho
 | `chap_time_left` | minutes | Estimated time left in chapter (matches `%chap_time_left`) - needs statistics plugin |
 | `book_time_left` | minutes | Estimated time left in book (matches `%book_time_left`) - needs statistics plugin |
 | `chap_time_left_h` | hours | Whole hours left in chapter (matches `%chap_time_left_h`) - needs statistics plugin |
-| `chap_time_left_m` | 0-59 | Minutes part of the time left in chapter (matches `%chap_time_left_m`) |
+| `chap_time_left_m` | 0-59 | Minutes part of the time left in chapter (matches `%chap_time_left_m`) - needs statistics plugin |
 | `book_time_left_h` | hours | Whole hours left in book (matches `%book_time_left_h`) - needs statistics plugin |
-| `book_time_left_m` | 0-59 | Minutes part of the time left in book (matches `%book_time_left_m`) |
+| `book_time_left_m` | 0-59 | Minutes part of the time left in book (matches `%book_time_left_m`) - needs statistics plugin |
 | `book_read_time` | minutes | Total time spent reading this book (matches `%book_read_time`) - needs statistics plugin |
 | `page_num` | 1-N | Current page number (matches `%page_num`) |
 | `page_count` | count | Total page count (matches `%page_count`) |
@@ -40,6 +40,14 @@ Every key you can test in an `[if:...]` block. For how the blocks work, see [Sho
 | `session_pages_advanced` | count | Pages advanced this session (matches `%session_pages_advanced`) |
 | `pages_today` | count | Pages read today across all books (skip-aware) |
 | `time_today` | minutes | Reading time today across all books |
+| `pages_today_book` | count | Pages read today, this book only |
+| `time_today_book` | minutes | Reading time today, this book only |
+| `pages_week_book` | count | Pages read in the last 7 days, this book only |
+| `time_week_book` | minutes | Reading time in the last 7 days, this book only |
+| `streak` | days | Consecutive days you've read anything |
+| `book_streak` | days | Consecutive days you've read this book |
+| `total_read_time` | minutes | Lifetime reading time across all books |
+| `books_finished` | count | Books you've finished |
 | `avg_page_time` | seconds | Average time per page |
 | `book_pages_read` | count | Lifetime skip-aware pages read of this book |
 | `book_pct_read` | 0-100 | Book read percentage, skip-aware (complements position-based `book_pct`) |
@@ -48,13 +56,18 @@ Every key you can test in an `[if:...]` block. For how the blocks work, see [Sho
 | `page` | odd / even | Current page parity, counted through the book |
 | `chap_page` | odd / even | Parity of the page **within the chapter**, following `%chap_read`. Use this to alternate a line, so it restarts at each chapter rather than keeping the book's phase |
 | `light` | on / off | Frontlight state |
-| `warmth` | 0-100 | Frontlight warmth (only on devices with natural light) |
+| `light_pct` | 0-100 | Frontlight brightness as a percentage |
+| `night` | on / off | Night mode |
+| `warmth` | the device's own scale, e.g. 0-24 on a Kindle | Frontlight warmth, the same number as `%warmth` (only on devices with a warm light) |
+| `warmth_pct` | 0-100 | Frontlight warmth as a percentage |
 | `format` | EPUB / PDF / CBZ… | Document format |
 | `time` | HH:MM (24h) | Time of day |
 | `day` | Mon-Sun | Day of week |
 | `invert` | yes / no | Page-turn direction flipped |
 | `title` | string | Book title (matches `%title`) - test with `[if:not title]` or `[if:title="A Book"]` |
 | `author` | string | Author (matches `%author`) |
+| `author_1` to `author_5` | string | The first to fifth author |
+| `authors` | count | Number of authors, so `[if:authors>1]` means "more than one" |
 | `series` | string | Series, e.g. `"Foo #2"` (matches `%series`) - empty when not in a series |
 | `series_name` | string | Series name without index (matches `%series_name`) |
 | `series_num` | string | Series index, e.g. `"2"` (matches `%series_num`) |
@@ -66,11 +79,15 @@ Every key you can test in an `[if:...]` block. For how the blocks work, see [Sho
 | `chap_title_1` | string | Chapter title at depth 1 (matches `%chap_title_1`) |
 | `chap_title_2` | string | Chapter title at depth 2 (matches `%chap_title_2`) |
 | `chap_title_3` | string | Chapter title at depth 3 (matches `%chap_title_3`) |
+| `chap_title_num` | string | The number found in the chapter title, empty when there isn't one |
+| `chap_title_name` | string | The chapter title without its number |
+| `calibre{name}` | string | A Calibre column, as `%calibre{name}` shows it |
+| `plugin_content` | string | What other plugins are showing. `plugin_content{readtimer}` checks one plugin |
 
 String predicates evaluate as falsy when the string is empty, so `[if:not series]` means "book isn't in a series" and `[if:chap_title_2]` means "we're in a sub-chapter at depth 2". For exact-match comparisons, wrap multi-word values in double quotes - e.g. `[if:author="J.R.R. Tolkien"]` or `[if:title!="Untitled"]`.
 
 > **Keep the separating space inside the block.** A hidden `[if:…][/if]` is replaced by nothing at all, so any space you leave *outside* it survives into the output and shows up as a stray indent - visible as uneven margins on a centred or right-aligned position. Write `[if:chap_time_left_h>0]%chap_time_left_h hr(s) [/if]%chap_time_left_m min(s)` (space before `[/if]`), not `[if:…]%chap_time_left_h hr(s)[/if] %chap_time_left_m min(s)`.
 
-> Legacy predicate names (`chapters`, `chapter_pct`, `chapter_title`, `percent`, `pages`) still evaluate - they're aliased to their v5 equivalents automatically.
+> Legacy predicate names (`chapter`, `chapters`, `chapter_pct`, `chapter_title`, `percent`, `pages`) still evaluate - they're aliased to their v5 equivalents automatically.
 
 The right-hand side of a comparison can reference another state value with `@`. For example, `[if:chap_title_1!=@title]` is true when the depth-1 chapter title differs from the book title - useful for hiding duplicate headings when a book's only top-level TOC entry is the title itself. Any `@key` that doesn't exist in the state table resolves to an empty string.

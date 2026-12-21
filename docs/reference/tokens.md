@@ -22,7 +22,7 @@ You don't need to memorise these: the picker lists them all, and the editor's li
 | `%series_name` | Series name only | *Dune* |
 | `%series_num` | Series number only | *1* |
 | `%chap_title` | Chapter/section title (deepest level) | *Chapter 3: The Valley* |
-| `%chap_title_1`…`%chap_title_9` | Chapter title at TOC depth N (menu shows 1-3; deeper levels work when typed manually) | `%chap_title_1` > *Part II*, `%chap_title_2` > *Chapter 3* |
+| `%chap_title_1`…`%chap_title_9` | Chapter title at TOC depth N (the picker offers 1 to 3; depths 4 to 9 can be typed, but only work on a line that also has another chapter token) | `%chap_title_1` > *Part II*, `%chap_title_2` > *Chapter 3* |
 | `%chap_title_num` | Just the number parsed out of the chapter title, when one is detected | *3* |
 | `%chap_title_name` | The chapter title with its leading number stripped | *The Valley* |
 | `%chap_num` | Current chapter number | *3* |
@@ -41,7 +41,7 @@ You don't need to memorise these: the picker lists them all, and the editor's li
 | `%added` | Date added, from the file's own date | *2024-03-09* |
 | `%opened` | Date the book was last opened | *2024-07-03* |
 | `%favourite` | A star when the book is in Favourites, empty otherwise | *★* |
-| `%quote` | A highlight from this book, in quotation marks | *"The spice must flow."* |
+| `%quote` | A highlight from this book, in quotation marks | *“The spice must flow.”* |
 | `%quote_source` | Title and author, to caption `%quote` | *Dune, Frank Herbert* |
 | `%lang` | Book language | *en* |
 | `%genre` | First genre, from the book's Keywords | *Fantasy* |
@@ -55,7 +55,7 @@ You don't need to memorise these: the picker lists them all, and the editor's li
 
 > **Genres.** `%genre` and `%genres` read the book's **Keywords** field, the one KOReader shows under *Book information* and lets you edit there. Keywords separated by commas, semicolons, pipes or line breaks each count as a genre, and a spaced slash splits a subject heading, so `Fiction / Fantasy` reads as two. A slash with no spaces around it stays part of the tag. If a book has no keywords both tokens are empty, so `[if:genres]` hides the line rather than leaving a gap.
 
-> **Calibre columns.** If your library is managed by Calibre, `%calibre{name}` shows any column from it, using the column's lookup name: a custom column `#mood` renders with `%calibre{mood}`. Text, list, number, date, yes/no and multi-value columns all work; long-text ("Comments") columns are skipped, being the wrong shape for a status line. Three standard fields come through the same way: `%calibre{pubdate}` (the year), `%calibre{publisher}` and `%calibre{rating}`. Conditionals work too, e.g. `[if:calibre{mood}="cosy"]Cosy read[/if]`.
+> **Calibre columns.** If your library is managed by Calibre, `%calibre{name}` shows any column from it, using the column's lookup name: a custom column `#mood` renders with `%calibre{mood}`. Text, list, number, date, yes/no and multi-value columns all work (a yes/no column shows *yes*, or nothing); long-text ("Comments") columns are skipped, being the wrong shape for a status line. Three standard fields come through the same way: `%calibre{pubdate}` (the year), `%calibre{publisher}` and `%calibre{rating}`. Conditionals work too, e.g. `[if:calibre{mood}="cosy"]Cosy read[/if]`.
 
 > This reads the `metadata.calibre` file Calibre writes into your KOReader home folder (the one set under *Settings > Home folder*) or the folder above it, and reads nothing at all unless one of your lines actually uses the token. If your books live elsewhere, or you copy files across by hand rather than sending them from Calibre, there is no such file and these tokens stay empty. A book with no value for a column shows nothing at all, so `[if:calibre{pubdate}]%calibre{pubdate}[/if]` hides itself on books that have no date. One caveat worth knowing: KOReader's own wireless Calibre sync rewrites that file and permanently drops custom columns from it. A small `calibre.bookshelf.json` saved alongside preserves them and is shared with [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) if you run both plugins.
 
@@ -69,7 +69,7 @@ You don't need to memorise these: the picker lists them all, and the editor's li
 |-------|-------------|---------|
 | `%page_num` | Current page number | *42* |
 | `%page_count` | Total pages | *218* |
-| `%book_pct` | Book percentage read | *19%* |
+| `%book_pct` | Book percentage read. `%book_pct{2}` gives two decimal places (0 to 4) | *19%* |
 | `%book_pct_left` | Book percentage remaining | *81%* |
 | `%chap_pct` | Chapter percentage read | *65%* |
 | `%chap_pct_left` | Chapter percentage remaining | *35%* |
@@ -90,7 +90,7 @@ You don't need to memorise these: the picker lists them all, and the editor's li
 | `%date` | Date short | *28 Mar* |
 | `%date_long` | Date long | *28 March 2026* |
 | `%date_numeric` | Date numeric | *28/03/2026* |
-| `%weekday` | Weekday | *Friday* |
+| `%weekday` | Weekday | *Saturday* |
 | `%weekday_short` | Weekday short | *Fri* |
 | `%datetime{spec}` | Custom date/time via strftime spec | `%datetime{%d %B}` > *23 April* |
 
@@ -100,13 +100,15 @@ You don't need to memorise these: the picker lists them all, and the editor's li
 
 | Token | Description | Example |
 |-------|-------------|---------|
-| `%chap_time_left` | Time left in chapter | *0h 12m* |
+| `%chap_time_left` | Time left in chapter | *12m* |
 | `%book_time_left` | Time left in book | *3h 45m* |
+| `%chap_time_left_h`, `%chap_time_left_m` | The same time left in chapter, as whole hours and the minutes over, for writing your own wording | *2* and *5* |
+| `%book_time_left_h`, `%book_time_left_m` | Time left in book, as whole hours and the minutes over | *4* and *40* |
 | `%chap_time_left_eta` | Clock time you'd reach end of chapter | *14:47* |
 | `%book_time_left_eta` | Clock time you'd reach end of book | *18:20* |
-| `%book_finish_date` | Projected calendar date you'll finish the book | *9 Jun* |
+| `%book_finish_date` | Projected calendar date you'll finish the book | *09 Jun* |
 | `%book_read_time` | Total reading time for book | *2h 30m* |
-| `%session_time` | Session reading time (skip-aware) | *0h 23m* |
+| `%session_time` | Session reading time (skip-aware) | *23m* |
 | `%session_pages` | Session pages read (skip-aware) | *14* |
 | `%session_pages_advanced` | Pages advanced this session, counted in stable page numbers when the book has them. Starts at 0 and goes up only when you get further than you've been this session, so paging back doesn't count. A jump ahead counts the pages it skips. Not skip-aware, unlike `%session_pages` | *3* |
 | `%pages_today` | Pages read today across all books | *32* |
@@ -118,17 +120,17 @@ You don't need to memorise these: the picker lists them all, and the editor's li
 | `%days_reading_book` | Distinct days you've read this book | *5* |
 | `%pages_per_day` | Pages per reading day for this book | *14* |
 | `%total_read_time` | Lifetime reading time across all books | *42h 10m* |
-| `%time_today_book` | Reading time today, this book only | *0h 40m* |
+| `%time_today_book` | Reading time today, this book only | *40m* |
 | `%pages_today_book` | Pages read today, this book only | *18* |
-| `%time_week_book` | Reading time this week, this book only | *3h 05m* |
-| `%pages_week_book` | Pages read this week, this book only | *96* |
+| `%time_week_book` | Reading time in the last 7 days, this book only | *3h 5m* |
+| `%pages_week_book` | Pages read in the last 7 days, this book only | *96* |
 | `%streak` | Consecutive days you've read anything | *7* |
 | `%book_streak` | Consecutive days you've read this book | *3* |
 | `%books_finished` | Books you've finished (lifetime) | *24* |
 
-> **Time left at a TOC depth.** `%chap_time_left_N` and `%chap_time_left_N_eta{spec}` scope the remaining-time estimate to the level-`N` chapter, the same way the progress tokens above do. Both need the statistics plugin and render empty without it.
+> **Time left at a TOC depth.** `%chap_time_left_N` and `%chap_time_left_N_eta{spec}` (the braces are required on this one) scope the remaining-time estimate to the level-`N` chapter, the same way the progress tokens above do. Both need the statistics plugin and render empty without it.
 
-> **Duration formatting follows KOReader, not Bookends.** Every duration above is rendered by KOReader's own formatter, so the style comes from **Settings > Device > Time and date > Duration format**. The default is *classic*, which gives `7:36`; choose *letters* for `7h 36m`, or *modern* for a `7h36'` style. The examples in this table are shown in the *letters* style. Bookends deliberately does not override the choice, so durations match the rest of your reader.
+> **Duration formatting follows KOReader, not Bookends.** Every duration above is rendered by KOReader's own formatter, so the style comes from **Settings > Device > Time and date > Duration format**. The default is *classic*, which gives `07:36`; choose *letters* for `7h 36m`, or *modern* for a `7h36'` style. The examples in this table are shown in the *letters* style. Bookends deliberately does not override the choice, so durations match the rest of your reader.
 
 ## Device
 
@@ -136,7 +138,7 @@ You don't need to memorise these: the picker lists them all, and the editor's li
 |-------|-------------|---------|
 | `%batt` | Battery level | *73%* |
 | `%batt_icon` | Battery icon (dynamic) | Changes with charge level |
-| `%wifi` | Wi-Fi icon (dynamic) | Hidden when off, changes when connected/disconnected |
+| `%wifi` | Wi-Fi icon (dynamic) | Always shown: one glyph when connected, another when Wi-Fi is off or not connected. To hide it when off, write `[if:wifi=on]%wifi[/if]` |
 | `%wifi_icon` | The same Wi-Fi glyph under Bookshelf's name for it | *(wifi glyph)* |
 | `%plugin_content` | Plugin content (dynamic) | Aggregates output from plugins that register with KOReader's footer hook (e.g. `kobo.koplugin` Bluetooth, `readtimer.koplugin` countdown); hidden when none are reporting. Add a brace filter to restrict to one plugin: `%plugin_content{readtimer}` shows only the read-timer countdown, `%plugin_content{kobo}` only kobo.koplugin's contribution. |
 | `%light` | Frontlight brightness | *18* or *OFF* |
@@ -146,10 +148,16 @@ You don't need to memorise these: the picker lists them all, and the editor's li
 | `%warmth_pct` | Frontlight warmth as a percentage | *50%* |
 | `%warmth_icon` | Warmth icon (dynamic) | Shown on devices with a warm frontlight |
 | `%nightmode` | Night-mode icon (dynamic) | Moon when inverted, sun when not |
-| `%mem` | RAM usage percentage | *33%* |
+| `%mem` | System memory in use, as a percentage | *33%* |
 | `%sysused` | System memory used, in MiB | *84M* |
-| `%ram` | RAM usage in MiB | *128M* |
+| `%ram` | KOReader's own memory use, in MiB | *128M* |
 | `%disk` | Free disk space | *2.4G* |
-| `%invert` | Page-turn direction indicator | Changes when inverted |
+| `%invert` | Page-turn direction indicator | *⇄* when inverted, nothing otherwise |
 
 Page tokens respect **stable page numbers** and **hidden flows** (non-linear EPUB content). All reading-time and pages-read tokens (session, today, lifetime) come from the **statistics plugin** and are skip-aware - pages flicked through faster than the dwell threshold (default 5s) don't count. Session counters reset each time you open the book or wake from suspend.
+
+## Bars, spacers and width limits
+
+`%bar`, `%spacer` and the `{N}` width limit are covered in [Progress bars](../lines/progress-bars.md) and [Formatting inside a line](../lines/formatting.md).
+
+A few tokens aren't in the picker and have to be typed: `%batt_icon`, `%light_icon`, `%warmth_icon`, `%nightmode` and `%invert` among them. The **Dynamic** group of the [Icons library](../lines/icons.md) inserts most of these.
