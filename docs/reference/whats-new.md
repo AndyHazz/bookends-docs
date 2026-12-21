@@ -3,9 +3,15 @@ description: What changed in recent versions of Bookends.
 ---
 # What's new
 
-These pages describe Bookends 5.31.0.
+These pages describe Bookends 5.31.0, with the changes waiting for the next release.
 
 The full history, with every fix, is on [GitHub Releases](https://github.com/AndyHazz/bookends.koplugin/releases).
+
+## Waiting for the next release
+
+- Long-pressing under the text at the bottom of the page opens the skim dialog, even where nothing is drawn. The setting is now called **Long-press the status bar to skim document**.
+- `[if:chap_time_left_h>0]` and the page conditions agree with their tokens when KOReader's stable page numbers are on.
+- On Android, finishing an update offers to close KOReader so you can open it again.
 
 ## 5.31.0
 

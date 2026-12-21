@@ -19,6 +19,6 @@ Bookends is a plugin for [KOReader](https://koreader.rocks), so you need KOReade
 
 ## Updating
 
-Once it is installed, Bookends can update itself. Open a book and go to **Bookends > Bookends settings > Check for updates**. Bookends only contacts GitHub when you ask it to.
+Once it is installed, Bookends can update itself. Open a book, go to **Bookends > Bookends settings** and tap the **Installed version** row. Bookends asks GitHub whether there is a newer release and, if there is, offers **Update and restart**.
 
-If you would like to be told when there is a new version, turn on **Notify on wake when update available** in the same menu.
+Bookends doesn't check on its own unless you ask it to. If you would like to be told when there is a new version, turn on **Notify on wake when update available** in the same menu: it then checks when you open a book or wake the device, at most once an hour.

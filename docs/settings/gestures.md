@@ -14,8 +14,8 @@ In KOReader's **Gesture manager > Reader**, Bookends adds four actions you can g
 
 ## Tapping the bottom centre
 
-A tap in the centre of the status bar area toggles Bookends, as it does KOReader's own bar. Change what it does with **Bookends > Bookends settings > Bottom-center tap gesture**.
+KOReader's own bar hides and shows when you tap the bottom centre of the screen. Bookends can do the same, or something else. Under **Bookends > Bookends settings > Bottom center tap gesture**, choose **Toggle bookends**, **Cycle starred presets** or **Open preset library**. It starts on **Pass through**, which leaves the tap to KOReader.
 
 ## Long-press to skim
 
-Long-press under the text at the bottom of the page, or on any progress bar, to open KOReader's skim dialog. See [Replace KOReader's status bar](../get-started/stock-status-bar.md#long-press-to-skim).
+Long-press under the text at the bottom of the page, or on any progress bar, to open KOReader's skim dialog. The switch for it is in the same **Bottom center tap gesture** menu. See [Replace KOReader's status bar](../get-started/stock-status-bar.md#long-press-to-skim).
