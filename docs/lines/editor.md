@@ -7,37 +7,43 @@ Tap a position in the Bookends menu to see its lines, and tap a line to open it 
 
 ## Managing lines
 
-- Tap a **line entry** in a position's submenu to edit it
-- Tap **Add line** to add a new line to the position
-- **Long-press** a line entry for options: **Move up**, **Move down**, **Move to** another position, or **Delete**
-- Saving an empty line automatically removes it
-- The editor shows a **live preview** of your format string as you type
+- Tap **+ Add line** to add a line to the position.
+- Tap a line to edit it.
+- Long-press a line for **Move up**, **Move down**, **Move to** another position, or **Delete**.
+- Saving an empty line removes it.
 
-## Styling a line
+Each position also has an **Enabled** switch and its own extra margins. Long-pressing a position in the Bookends menu switches it on or off.
 
-Each line has its own style controls in the editor:
+## Editing a line
 
-- **Style**: Cycles through: Regular, Bold, Italic, Bold Italic
-- **Uppercase**: Toggle uppercase rendering
-- **Size**: Font size in pixels (defaults to global setting, affected by font scale)
-- **Font**: Choose from the full CRE font list
-- **Nudge**: Fine-tune vertical and horizontal position of individual lines
-- **Page filter**: Show on all pages, odd pages only, or even pages only
+Type in the box, or use **Tokens** and **Icons** to insert from a list. Changes show on the page behind the editor as you make them. **Save** keeps them, and **Cancel** puts everything back. Tapping outside the editor doesn't close it.
 
-Italic uses automatic font variant detection - searches installed fonts for matching italic variants.
+The buttons under the box style the whole line:
+
+- **Regular**: tap to step through Regular, Bold, Italic and Bold italic
+- **Size**: the font size, before the preset's font scale is applied
+- **Font...**: choose a font for this line. It shows a ✓ once you have
+- **Aa**: tap for uppercase (the button reads **AA** when it is on)
+- **All pg**: tap to show the line on all pages, odd pages only (**Odd pg**) or even pages only (**Even pg**)
+- The arrows move the line a pixel at a time, or ten if you hold them. **Position** in the middle puts it back
+- **+ Progress bar** adds a `%bar` to the line, and **Bar style…** sets how it looks: see [Progress bars](progress-bars.md)
+
+Italic needs a font that has an italic version installed. A font without one stays upright.
 
 ## Lines that hide themselves
 
 A line whose tokens all come out empty or zero is hidden. A line that shows only `%highlights highlight(s)` disappears in a book with no highlights.
 
+Tokens that always mean something, such as page numbers, percentages, the clock and time left, never hide a line, and nor does a line with a `%bar` or with no tokens at all.
+
 ## Margins and position
 
 Three things set where a line sits:
 
-1. **Global margins** (top/bottom/left/right) - Set in **Settings > Adjust margins** with real-time preview
-2. **Per-position extra margins**: Additional offset for individual regions
-3. **Per-line nudges**: Pixel-level fine-tuning in the line editor
+1. **Margins** for the whole preset: **Bookends > Preset > Adjust margins**
+2. **Extra margins** for one position, in that position's menu
+3. **The arrows** in the editor, for one line
 
 ## When lines run into each other
 
-When text would overlap between positions on the same row, Bookends automatically truncates with ellipsis. Center positions get priority by default - left and right text is truncated first. Enable **Prioritise left/right and truncate long center text** to reverse this.
+When text in two positions on the same row would overlap, Bookends cuts one short with an ellipsis. The centre keeps its full text and the left and right are cut first. To reverse that, turn on **Prioritise left/right and truncate long center text**, under **Bookends > Preset**. **Truncation gap between regions**, beside it, sets how much space is kept between them.

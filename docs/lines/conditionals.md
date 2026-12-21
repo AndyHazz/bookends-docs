@@ -18,20 +18,30 @@ Show or hide content based on device state, reading progress, time, and more usi
 [if:day=Sat or day=Sun]Weekend[/if]
 [if:format=PDF]%page_num / %page_count[/if]
 [if:chap_title_1!=@title]%chap_title_1 · [/if]
-[if:batt!=100]charging…[/if]
+[if:batt!=100]%batt[/if]
 ```
 
 Comparison operators: `=` (equals), `!=` (not equals), `<` (less than), `>` (greater than), `<=` (less than or equal), `>=` (greater than or equal). Boolean operators: `and`, `or`, `not`, with parens `()` for grouping. Conditionals can be nested to any depth - `[if:A][if:B]…[/if][/if]` - and compose with `[else]`.
 
-The full list of what you can test is in [Condition keys](../reference/conditions.md). In the editor, the token picker's **If/Else conditional tokens** section has the same list with examples.
+The full list of what you can test is in [Condition keys](../reference/conditions.md). In the editor, the **If/else** group of the **Tokens library** has the same list with examples.
 
 ## Text conditions
 
 String predicates evaluate as falsy when the string is empty, so `[if:not series]` means "book isn't in a series" and `[if:chap_title_2]` means "we're in a sub-chapter at depth 2". For exact-match comparisons, wrap multi-word values in double quotes - e.g. `[if:author="J.R.R. Tolkien"]` or `[if:title!="Untitled"]`.
 
+A key on its own is also false when its value is 0, `off` or `no`, so `[if:wifi]` and `[if:highlights]` work as you would expect.
+
 ## Comparing two values
 
 The right-hand side of a comparison can reference another state value with `@`. For example, `[if:chap_title_1!=@title]` is true when the depth-1 chapter title differs from the book title - useful for hiding duplicate headings when a book's only top-level TOC entry is the title itself. Any `@key` that doesn't exist in the state table resolves to an empty string.
+
+## Good to know
+
+- `and`, `or` and `not` must be lower case. `not` is applied first, then `and`, then `or`.
+- Text comparisons are exact and case-sensitive. `format` is in capitals (`EPUB`), and `day` is always the English `Mon` to `Sun`.
+- `<`, `>`, `<=` and `>=` only compare numbers and times.
+- An `[if:...]` without its `[/if]` is left in the line as plain text.
+- Tokens with braces work as keys too: `[if:calibre{mood}="cosy"]`.
 
 ## Mind the space
 
