@@ -159,7 +159,16 @@
       put(text.slice(last, m.index)); last = re.lastIndex;
       if (m[0] === BAR) { stack[stack.length - 1].appendChild(barNode(barSpec, opts)); continue; }
       if (m[0] === "\u0001") { var sp = document.createElement("span"); sp.className = "be-spacer"; stack[stack.length - 1].appendChild(sp); line.classList.add("be-line--wide"); continue; }
-      if (m[2] === "icon") { var ic = document.createElement("span"); ic.className = "be-icon"; stack[stack.length - 1].appendChild(ic); continue; }
+      if (m[2] === "icon") {
+        // KOReader's own icons are drawn; any other name is an icon the author
+        // added to their device, and the plugin draws nothing without the file.
+        var iname = (m[3] || "").trim();
+        if (ICONS.indexOf(" " + iname + " ") >= 0) {
+          var ic = document.createElement("img"); ic.className = "be-icon"; ic.alt = "";
+          ic.src = ICON_BASE + iname + ".svg"; stack[stack.length - 1].appendChild(ic);
+        }
+        continue;
+      }
       if (m[1]) { if (stack.length > 1) stack.pop(); continue; }
       var el = document.createElement("span");
       if (m[2] === "b") el.style.fontWeight = "700";
@@ -182,6 +191,14 @@
   // Noto Serif, which KOReader ships; UI and sans-serif get the UI font, Noto
   // Sans; cursive and fantasy have no stock font and stay on the UI font, as
   // they do on a device where the reader has not chosen one.
+  // ---- Icons ----------------------------------------------------------------
+  // The icons KOReader ships (resources/icons/mdlight), copied to assets/icons.
+  var ICON_BASE = (function () {
+    var src = (document.currentScript && document.currentScript.src) || "";
+    return src.replace(/javascripts\/[^\/]*$/, "") + "assets/icons/";
+  })();
+  var ICONS = " align.auto align.center align.justify align.left align.right appbar.contrast appbar.crop appbar.filebrowser appbar.menu appbar.navigation appbar.pagefit appbar.pageview appbar.pokeball appbar.rotation appbar.search appbar.settings appbar.textsize appbar.tools appbar.typeset back.top.rtl back.top bookmark book.opened cancel check chevron.first chevron.last chevron.left chevron.right chevron.up close column.one column.three column.two control.collapse control.expand.alpha control.expand cre.render.partial cre.render.ready cre.render.reload.alpha cre.render.reload cre.render.working direction.BTLR direction.BTRL direction.LRBT direction.LRTB direction.RLBT direction.RLTB direction.TBLR direction.TBRL dogear.abandoned.rtl dogear.abandoned dogear.alpha dogear.complete.rtl dogear.complete dogear.opaque dogear.reading edit exit home info move.down move.up notice-info notice-question notice-warning plus position.marker position.marker.top rotation.0UR rotation.180UD rotation.90CCW rotation.90CW rotation.L.0UR rotation.L.180UD rotation.L.90CCW rotation.L.90CW rotation.P.0UR rotation.P.180UD rotation.P.90CCW rotation.P.90CW star.empty star.full star.white texture-box triangle wifi.open.0 wifi.open.100 wifi.open.25 wifi.open.50 wifi.open.75 wifi.secure.0 wifi.secure.100 wifi.secure.25 wifi.secure.50 wifi.secure.75 wifi zoom.column zoom.content zoom.manual zoom.page zoom.row ";
+
   var SYMBOLS = '"KOReader Symbols", "FreeSans Symbols", "FreeSerif Symbols"';
   var STACKS = {
     serif: '"Noto Serif", ' + SYMBOLS + ', serif',
