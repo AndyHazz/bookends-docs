@@ -165,6 +165,7 @@
       if (m[2] === "b") el.style.fontWeight = "700";
       else if (m[2] === "i") el.style.fontStyle = "italic";
       else if (m[2] === "u") el.style.textTransform = "uppercase";
+      else if (m[2] === "font" && m[3]) { var fs = fontStack(m[3]); if (fs) el.style.fontFamily = fs; }
       else if (m[2] === "c" && m[3]) {
         if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(m[3])) el.style.color = m[3];
         else if (/^\d+$/.test(m[3])) el.style.opacity = String(Math.max(0.12, Math.min(100, +m[3]) / 100));
@@ -175,6 +176,43 @@
     if (hasBar) line.classList.add("be-line--wide");
     return line;
   }
+  // ---------------------------------------------------------------- fonts
+  // A line's font is a family the reader maps to a font of their own in
+  // KOReader ("@family:serif"), so there is no one right answer. Serif gets
+  // Noto Serif, which KOReader ships; UI and sans-serif get the UI font, Noto
+  // Sans; cursive and fantasy have no stock font and stay on the UI font, as
+  // they do on a device where the reader has not chosen one.
+  var SYMBOLS = '"KOReader Symbols", "FreeSans Symbols", "FreeSerif Symbols"';
+  var STACKS = {
+    serif: '"Noto Serif", ' + SYMBOLS + ', serif',
+    monospace: '"IBM Plex Mono", ' + SYMBOLS + ', monospace'
+  };
+  function fontStack(face) {
+    if (typeof face !== "string" || !face) return "";
+    var fam = /^@family:(.+)$/.exec(face);
+    if (fam) return STACKS[fam[1]] || "";
+    // a font by name, from a [font=Name] tag
+    if (/mono/i.test(face)) return STACKS.monospace;
+    if (/serif/i.test(face) && !/sans/i.test(face)) return STACKS.serif;
+    return "";
+  }
+  // Resolves once the fonts the previews are measured in have loaded, so a
+  // line's width is not taken from a fallback font.
+  var fontsPromise = null;
+  function fontsReady() {
+    if (fontsPromise) return fontsPromise;
+    if (!document.fonts || !document.fonts.load) return (fontsPromise = Promise.resolve());
+    var want = [];
+    ['"Noto Sans"', '"Noto Serif"'].forEach(function (f) {
+      ["", "italic ", "700 ", "italic 700 "].forEach(function (st) { want.push(document.fonts.load(st + "16px " + f)); });
+    });
+    want.push(document.fonts.load('16px "KOReader Symbols"', "\uECA8"));
+    var done = Promise.all(want).catch(function () {});
+    // never hold the page up for a font that will not come
+    fontsPromise = Promise.race([done, new Promise(function (r) { setTimeout(r, 4000); })]);
+    return fontsPromise;
+  }
+
   // ---------------------------------------------------------------- bars
   // The plugin's paintProgressBar for the solid, bordered, rounded, metro and
   // wave styles, drawn on a canvas in device pixels with the same whole-pixel
@@ -523,6 +561,8 @@
           node.style.lineHeight = hdev * px + "px";
           node.style.height = hdev * px + "px";
           var style = at(pos.line_style, idx) || "";
+          var stack = fontStack(at(pos.line_font_face, idx));
+          if (stack) node.style.fontFamily = stack;
           if (/bold/.test(style)) node.style.fontWeight = "700";
           if (/italic/.test(style)) node.style.fontStyle = "italic";
           if (at(pos.line_uppercase, idx)) node.style.textTransform = "uppercase";
@@ -659,5 +699,5 @@
     });
   }
 
-  window.Bookends = { renderLine: renderLine, renderPreset: renderPreset, parseLua: parseLua, sample: sample };
+  window.Bookends = { renderLine: renderLine, renderPreset: renderPreset, parseLua: parseLua, sample: sample, fontsReady: fontsReady };
 })();

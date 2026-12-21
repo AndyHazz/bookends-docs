@@ -143,12 +143,14 @@
     root.appendChild(tools); root.appendChild(live); root.appendChild(pending); root.appendChild(grid); root.appendChild(more);
     search.addEventListener("input", function () { state.q = search.value.trim().toLowerCase(); state.shown = 24; draw(); });
 
+    // the preset, once the fonts it is measured in are in
+    function drawable(p) { return Promise.all([getPreset(p), B.fontsReady()]).then(function (r) { return r[0]; }); }
     var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         io.unobserve(e.target);
         var p = e.target.__preset;
-        getPreset(p).then(function (t) { B.renderPreset(e.target, t); e.target.classList.add("is-drawn"); })
+        drawable(p).then(function (t) { B.renderPreset(e.target, t); e.target.classList.add("is-drawn"); })
           .catch(function () { e.target.classList.add("is-failed"); e.target.textContent = "Preview unavailable"; });
       });
     }, { rootMargin: "300px" }) : null;
@@ -166,7 +168,7 @@
       meta.appendChild(el("span", "be-g-n", (n ? n + (n === 1 ? " install" : " installs") + ", " : "") + "added " + when(p.added)));
       c.appendChild(meta);
       c.addEventListener("click", function () { open(p); });
-      if (io) io.observe(page); else getPreset(p).then(function (t) { B.renderPreset(page, t); });
+      if (io) io.observe(page); else drawable(p).then(function (t) { B.renderPreset(page, t); });
       return c;
     }
     function draw() {
@@ -256,7 +258,7 @@
       side.appendChild(el("p", "be-g-note", "The picture is drawn by this page with a sample book. Fonts, icons and some bar styles differ on a real device."));
       dlg.appendChild(close); dlg.appendChild(page); dlg.appendChild(side);
       dlg.showModal();
-      getPreset(p).then(function (t) { B.renderPreset(page, t); }).catch(function () { page.textContent = "Preview unavailable"; });
+      drawable(p).then(function (t) { B.renderPreset(page, t); }).catch(function () { page.textContent = "Preview unavailable"; });
     }
   }
 
