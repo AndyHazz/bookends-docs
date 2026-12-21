@@ -235,7 +235,11 @@
   // Draws `preset` (a parsed table) into `el`, a .be-page box of any width.
   function renderPreset(el, preset) {
     var W = el.clientWidth || 300;
-    var px = W / 1236;          // margins, bars: pixels on a 1236px-wide screen
+    // Margins, bars and nudges are stored in device pixels. A preset that records
+    // the screen scale it was made at (px_scale, short side / 600) is drawn at
+    // that scale; the rest are drawn as a 1236px-wide screen shows them.
+    var made = +preset.px_scale;
+    var px = W / (made >= 0.5 && made <= 6 ? made * 600 : 1236);
     var pt = W / 600;           // font sizes: KOReader's scaled units
     el.textContent = "";
     var d = preset.defaults || {};
