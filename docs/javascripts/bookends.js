@@ -37,11 +37,13 @@
       date_long: now.getDate() + " " + monLong[now.getMonth()] + " " + now.getFullYear(),
       date_numeric: p2(now.getDate()) + "/" + p2(now.getMonth() + 1) + "/" + now.getFullYear(),
       weekday: daysLong[now.getDay()], weekday_short: days[now.getDay()],
-      batt: "73%", batt_icon: "", wifi: "", wifi_icon: "",
-      light: 18, light_pct: "56%", light_icon: "", warmth: 12, warmth_pct: "50%", warmth_icon: "",
-      nightmode: "", mem: "33%", ram: "128M", disk: "2.4G", invert: "",
+      batt: "73%", batt_icon: "\uE77F", wifi: "\uECA8", wifi_icon: "\uECA8",
+      light: 18, light_pct: "56%", light_icon: "\uEDE6", warmth: 12, warmth_pct: "50%", warmth_icon: "\uE20A",
+      nightmode: "\uEC98", mem: "33%", ram: "128M", disk: "2.4G", invert: "",
       format: "EPUB", lang: "en", status: "reading", status_label: "Reading", rating: "",
-      plugin_content: "", genre: "Fiction", genres: "Fiction"
+      plugin_content: "", genre: "Fiction", genres: "Fiction",
+      // where each chapter starts, for the tick marks on a book bar
+      chapter_starts: [1, 19, 36, 55, 77, 101, 127, 151, 183]
     };
   }
   // what [if:...] sees: numbers without their signs, plus a few states
@@ -173,6 +175,211 @@
     if (hasBar) line.classList.add("be-line--wide");
     return line;
   }
+  // ---------------------------------------------------------------- bars
+  // The plugin's paintProgressBar for the solid, bordered, rounded, metro and
+  // wave styles, drawn on a canvas in device pixels with the same whole-pixel
+  // arithmetic. Radial and Pacman bars are still drawn with CSS.
+  var GREY = { black: "#000", g5: "#555", dark: "#888", grey: "#aaa", white: "#fff" };
+  var CANVAS_STYLES = { solid: 1, bordered: 1, rounded: 1, metro: 1, wavy: 1 };
+  // a stored colour: {hex}, {grey}, a grey level, or false for "none"
+  function colour(v, def) {
+    if (v === undefined || v === null) return def;
+    if (v === false || v === true) return null;
+    if (typeof v === "object") {
+      if (v.hex) return /^#?[0-9a-f]{6}$/i.test(v.hex) ? (v.hex[0] === "#" ? v.hex : "#" + v.hex) : def;
+      if (v.grey != null) v = v.grey; else return def;
+    }
+    if (typeof v !== "number") return def;
+    if (v >= 255) return null;
+    v = Math.max(0, Math.floor(v));
+    return "rgb(" + v + "," + v + "," + v + ")";
+  }
+  function paintBar(ctx, x, y, w, h, fraction, ticks, style, vertical, reverse, colors) {
+    if (w < 1 || h < 1) return;
+    var F = Math.floor;
+    colors = colors || {};
+    fraction = Math.max(0, Math.min(1, fraction || 0));
+    var cFill = colors.fill !== undefined ? colors.fill : colors.metro_fill;
+    var cBg = colors.bg !== undefined ? colors.bg : colors.track;
+    var cTick = colors.tick, cBorder = colors.border, cInvert = colors.invert;
+    var invertRead = colors.invert_read_ticks !== false;
+    var tickPct = colors.tick_height_pct || 100;
+    function pr(rx, ry, rw, rh, c) {
+      if (!c || rw <= 0 || rh <= 0) return;
+      ctx.fillStyle = c;
+      if (vertical) ctx.fillRect(ry, rx, rh, rw); else ctx.fillRect(rx, ry, rw, rh);
+    }
+    function round(rx, ry, rw, rh, c, r) { // a filled rounded rectangle, screen axes
+      if (!c || rw <= 0 || rh <= 0) return;
+      r = Math.max(0, Math.min(r, rw / 2, rh / 2));
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.moveTo(rx + r, ry); ctx.arcTo(rx + rw, ry, rx + rw, ry + rh, r); ctx.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+      ctx.arcTo(rx, ry + rh, rx, ry, r); ctx.arcTo(rx, ry, rx + rw, ry, r); ctx.closePath(); ctx.fill();
+    }
+    function circle(cx, cy, r, c) { // abstract axes, as the plugin's paintCircle
+      if (vertical) round(cy, cx, r * 2, r * 2, c, r); else round(cx, cy, r * 2, r * 2, c, r);
+    }
+    var length = vertical ? h : w, thickness = vertical ? w : h;
+    var ox = vertical ? y : x, oy = vertical ? x : y;
+    var readThick = thickness, unreadThick = colors.unread_height != null ? colors.unread_height : readThick;
+    unreadThick = Math.max(0, Math.min(readThick, unreadThick));
+    var unreadOy = oy + F((readThick - unreadThick) / 2);
+    function eachTick(len, fn) {
+      (ticks || []).forEach(function (t) {
+        var frac = reverse ? 1 - t[0] : t[0], pos = F(len * frac);
+        if (pos > 0 && pos < len) fn(pos, t[1] || 1, t[2] || 1);
+      });
+    }
+
+    if (style === "metro") {
+      var lineThick = Math.max(3, F(thickness * 0.2)), startR = F(thickness / 2), dotR = Math.max(4, F(thickness * 0.35));
+      var lineY = oy + F((thickness - lineThick) / 2);
+      var uLineThick = unreadThick === readThick ? lineThick : Math.max(1, F(lineThick * unreadThick / readThick));
+      var uLineY = oy + F((thickness - uLineThick) / 2);
+      var mTickPct = F(tickPct * 0.35);
+      var inset = startR, lineOx = ox + inset, lineLen = length - 2 * inset;
+      if (lineLen < 1) { lineLen = length; lineOx = ox; inset = 0; }
+      var lineFill = F(lineLen * fraction);
+      var mRead = colour(cFill, GREY.dark), mUnread = colour(cBg, GREY.dark);
+      if (lineFill > 0) pr(lineOx + (reverse ? lineLen - lineFill : 0), lineY, lineFill, lineThick, mRead);
+      if (lineLen - lineFill > 0 && uLineThick > 0 && unreadThick > 0) pr(lineOx + (reverse ? 0 : lineFill), uLineY, lineLen - lineFill, uLineThick, mUnread);
+      var mTickH = Math.max(1, F(thickness * mTickPct / 100)), centreY = oy + F(thickness / 2);
+      eachTick(lineLen, function (pos, tw, depth) {
+        var above = reverse ? depth > 1 : depth <= 1;
+        if (vertical) above = !above;
+        var isRead = reverse ? pos >= lineLen - lineFill : pos <= lineFill;
+        var tc = isRead ? mRead : mUnread;
+        if (above) pr(lineOx + pos, centreY - mTickH, lineThick, mTickH, tc); else pr(lineOx + pos, centreY, lineThick, mTickH, tc);
+      });
+      var startCx = reverse ? lineOx + lineLen - startR : lineOx - startR;
+      circle(startCx, oy, startR, mRead || mUnread);
+      if (startR - lineThick > 0) circle(startCx + lineThick, oy + lineThick, startR - lineThick, GREY.white);
+      circle(reverse ? lineOx - startR : lineOx + lineLen - startR, oy, startR, mUnread);
+      var posOn = reverse ? lineLen - lineFill : lineFill;
+      circle(lineOx + posOn - dotR, oy + F((thickness - dotR * 2) / 2), dotR, colour(cTick, GREY.black));
+      return;
+    }
+
+    if (style === "wavy") {
+      var wFill = colour(cFill, GREY.dark), wTrack = colour(cBg, GREY.grey), wDot = colour(cTick, GREY.black);
+      var amp = F(thickness * 0.35), ribbonH = Math.max(3, F(thickness * 0.4)), halfRibbon = F(ribbonH / 2);
+      var uRibbonH = unreadThick === readThick ? ribbonH : Math.max(1, F(ribbonH * unreadThick / readThick)), uHalf = F(uRibbonH / 2);
+      var mid = oy + F(thickness / 2), twoPi = 2 * Math.PI;
+      var targetWl = Math.max(20, F(thickness * 2.5));
+      var halfCycles = Math.max(1, F((length - 1) / (targetWl / 2) + 0.5));
+      if (halfCycles % 2 === 0) halfCycles++;
+      var wavelength = 2 * (length - 1) / halfCycles, sign = reverse ? 1 : -1;
+      var fillLen = F(length * fraction), fillStart = reverse ? length - fillLen : 0, fillEnd = fillStart + fillLen;
+      var waveY = function (i) { return mid + F(amp * sign * Math.sin(twoPi * i / wavelength)); };
+      var cap = function (cx, cy, c) { if (vertical) round(cy - halfRibbon, cx - halfRibbon, halfRibbon * 2, halfRibbon * 2, c, halfRibbon); else round(cx - halfRibbon, cy - halfRibbon, halfRibbon * 2, halfRibbon * 2, c, halfRibbon); };
+      cap(ox, waveY(0), (0 >= fillStart && 0 < fillEnd) ? wFill : wTrack);
+      cap(ox + length - 1, waveY(length - 1), (length - 1 >= fillStart && length - 1 < fillEnd) ? wFill : wTrack);
+      for (var i = 0; i < length; i++) {
+        var inF = i >= fillStart && i < fillEnd, c = inF ? wFill : wTrack;
+        if (!inF && unreadThick === 0) c = null;
+        pr(ox + i, waveY(i) - (inF ? halfRibbon : uHalf), 1, inF ? ribbonH : uRibbonH, c);
+      }
+      eachTick(length, function (pos, tw) {
+        var inF = pos >= fillStart && pos < fillEnd, th = Math.max(1, F((inF ? ribbonH : uRibbonH) * tickPct / 100));
+        if (!wDot) return;
+        pr(ox + pos, waveY(pos) - F(th / 2), tw, th, (invertRead && inF) ? colour(cInvert, GREY.white) : wDot);
+      });
+      if (wDot) {
+        var wr = Math.max(4, F(thickness * 0.35)), pi = Math.max(0, Math.min(length - 1, reverse ? length - fillLen : fillLen));
+        circle(ox + pi - wr, waveY(pi) - wr, wr, wDot);
+      }
+      return;
+    }
+
+    if (style === "solid") {
+      var sFill = colour(cFill, GREY.g5), sBg = colour(cBg, GREY.grey);
+      if (unreadThick > 0) pr(ox, unreadOy, length, unreadThick, sBg);
+      var sLen = F(length * fraction), sStart = reverse ? length - sLen : 0;
+      if (sLen > 0) pr(ox + sStart, oy, sLen, thickness, sFill);
+      var sTick = colour(cTick, GREY.black);
+      eachTick(length, function (pos, tw) {
+        if (!sTick) return;
+        var inF = pos >= sStart && pos < sStart + sLen;
+        var th = Math.max(1, F((inF ? readThick : unreadThick) * tickPct / 100));
+        pr(ox + pos, oy + F((thickness - th) / 2), tw, th, (invertRead && inF) ? colour(cInvert, GREY.white) : sTick);
+      });
+      return;
+    }
+
+    // bordered, and rounded
+    var bFill = colour(cFill, GREY.dark), bBg = colour(cBg, GREY.white), bLine = colour(cBorder, GREY.black);
+    var border = colors.border_thickness != null ? colors.border_thickness : 1;
+    border = Math.max(0, Math.min(border, F(thickness / 2)));
+    var radius = style === "rounded" ? F((vertical ? w : h) / 2) : 0;
+    var padding = Math.max(1, F(thickness * 0.1)), ins = border + padding;
+    var innerOx = ox + ins, innerOy = oy + ins, innerLen = length - 2 * ins, innerThick = thickness - 2 * ins;
+    var bLen = F(Math.max(0, innerLen) * fraction);
+    if (radius > 0) {
+      round(x, y, w, h, bLine || bBg, radius);
+      if (bLine && border > 0) round(x + border, y + border, w - 2 * border, h - 2 * border, bBg || GREY.white, Math.max(0, radius - border));
+      else round(x, y, w, h, bBg, radius);
+      var ir = Math.max(0, radius - ins), ix = x + ins, iy = y + ins, iw = w - 2 * ins, ih = h - 2 * ins;
+      if (iw > 0 && ih > 0 && bLen > 0) {
+        if (vertical) round(ix, reverse ? iy + ih - bLen : iy, iw, bLen, bFill, ir);
+        else round(reverse ? ix + iw - bLen : ix, iy, bLen, ih, bFill, ir);
+      }
+    } else {
+      pr(ox, oy, length, thickness, bBg);
+      if (innerLen > 0 && innerThick > 0 && bLen > 0) pr(reverse ? innerOx + innerLen - bLen : innerOx, innerOy, bLen, innerThick, bFill);
+      if (bLine && border > 0) {
+        ctx.fillStyle = bLine;
+        ctx.fillRect(x, y, w, border); ctx.fillRect(x, y + h - border, w, border);
+        ctx.fillRect(x, y, border, h); ctx.fillRect(x + w - border, y, border, h);
+      }
+    }
+    if (innerLen > 0 && innerThick > 0) {
+      var bStart = reverse ? innerLen - bLen : 0, clipR = radius > 0 ? Math.max(0, radius - ins) : 0, bTick = colour(cTick, GREY.black);
+      eachTick(innerLen, function (pos, tw) {
+        if (!bTick) return;
+        var inF = pos >= bStart && pos < bStart + bLen;
+        var th = Math.max(1, F(innerThick * tickPct / 100));
+        if (clipR > 0) {
+          var edge = Math.min(pos, innerLen - pos);
+          if (edge < clipR) th = Math.min(th, 2 * F(Math.sqrt(Math.max(0, clipR * clipR - (clipR - edge) * (clipR - edge)))));
+        }
+        if (th > 0) pr(innerOx + pos, innerOy + F((innerThick - th) / 2), tw, th, (invertRead && inF) ? colour(cInvert, bBg) : bTick);
+      });
+    }
+  }
+  // Chapter ticks as the plugin builds them: {fraction, width, depth}.
+  function sampleTicks(s, level, multiplier) {
+    if (!level || level === "off") return [];
+    var m = multiplier || 2, total = s.page_count || 1, out = [];
+    (s.chapter_starts || []).forEach(function (p) {
+      var f = p / total;
+      if (p > 1 && f > 0 && f < 1) out.push([f, Math.max(1, m - 1), 1]);
+    });
+    return out;
+  }
+  function fractionOf(s, type) { return type === "chapter" ? (parseInt(s.chap_pct, 10) || 0) / 100 : (s.page_num || 0) / (s.page_count || 1); }
+  // A canvas holding one bar. w and h are device pixels; k turns them into
+  // preview pixels. The canvas is a little larger than the bar, because end
+  // caps, dots and tall ticks may reach past its rectangle.
+  function barCanvas(w, h, k, cfg) {
+    var pad = Math.ceil(Math.min(w, h) / 2) + 2, c = document.createElement("canvas");
+    c.width = w + 2 * pad; c.height = h + 2 * pad; c.className = "be-barc";
+    c.style.width = c.width * k + "px"; c.style.height = c.height * k + "px";
+    c.style.margin = (-pad * k) + "px"; c.dataset.pad = pad * k;
+    var ctx = c.getContext("2d");
+    if (ctx) { ctx.translate(pad, pad); paintBar(ctx, 0, 0, w, h, cfg.fraction, cfg.ticks, cfg.style, cfg.vertical, cfg.reverse, cfg.colors); }
+    c.setAttribute("role", "img"); c.setAttribute("aria-label", "Progress bar, " + Math.round(cfg.fraction * 100) + "%");
+    return c;
+  }
+  // Inline bars are drawn once the row has its final widths.
+  function paintInlineBars(root, k) {
+    [].forEach.call(root.querySelectorAll(".be-bar--canvas"), function (span) {
+      var cfg = span.__bar; if (!cfg) return;
+      var w = Math.floor(span.getBoundingClientRect().width / k + 0.01);
+      span.textContent = "";
+      if (w >= 1) span.appendChild(barCanvas(w, cfg.h, k, cfg));
+    });
+  }
+
   function barNode(spec, opts) {
     var b = document.createElement("span");
     b.className = "be-bar be-bar--" + ((opts && opts.barStyle) || "bordered");
@@ -180,6 +387,14 @@
     var k = (opts && opts.pxScale) || 1;
     if (w) { b.style.flex = "0 0 auto"; b.style.width = (w[1] * k) + "px"; }
     if (h) b.style.height = Math.max(2, h[1] * k) + "px";
+    var bar = opts && opts.bar;
+    if (bar && CANVAS_STYLES[bar.style]) {
+      var hd = h ? +h[1] : bar.h;
+      b.className = "be-bar--canvas";
+      b.style.height = hd * k + "px";
+      b.__bar = { h: hd, style: bar.style, fraction: bar.fraction, ticks: bar.ticks, reverse: bar.reverse, colors: bar.colors, vertical: false };
+      return b;
+    }
     var f = document.createElement("span"); f.style.width = "37%"; b.appendChild(f);
     return b;
   }
@@ -284,14 +499,26 @@
           var filter = at(pos.line_page_filter, idx);
           if (filter === "odd" && s.page_num % 2 === 0) return;
           if (filter === "even" && s.page_num % 2 === 1) return;
-          var node = renderLine(fmt, { sample: s, pxScale: px, barStyle: at(pos.line_bar_style, idx) });
-          if (!node) return;
           // As KOReader sizes a line: the font size is rounded and scaled to
           // device pixels, and the line box is the font's own height plus a
           // small padding above and below (TextWidget's Size.padding.small).
           var nominal = Math.max(1, Math.floor((at(pos.line_font_size, idx) || d.font_size || 14) * scale + 0.5));
           var fdev = Math.ceil(nominal * dev);
           var hdev = Math.ceil(fdev * 1.362) + 2 * Math.ceil(2 * dev);
+          // An inline bar: as tall as the font unless the line says otherwise,
+          // a chapter bar unless its type names the book.
+          var btype = at(pos.line_bar_type, idx) || "", bticks = at(pos.line_bar_chapter_ticks, idx);
+          var isBook = /^book/.test(btype);
+          var tickLevel = btype === "book" ? bticks : /^book_ticks/.test(btype) ? "all" : null;
+          var node = renderLine(fmt, { sample: s, pxScale: px, barStyle: at(pos.line_bar_style, idx), bar: {
+            style: at(pos.line_bar_style, idx) || "bordered", h: at(pos.line_bar_height, idx) || fdev,
+            fraction: fractionOf(s, isBook ? "book" : "chapter"), ticks: isBook ? sampleTicks(s, tickLevel) : [],
+            reverse: at(pos.line_bar_direction, idx) === "rtl",
+            colors: Object.assign({}, at(pos.line_bar_colors, idx) || {}, { unread_height: at(pos.line_bar_unread_height, idx) })
+          } });
+          if (!node) return;
+          var tallest = node.querySelector(".be-bar--canvas");
+          if (tallest && tallest.__bar.h > hdev) hdev = tallest.__bar.h;
           node.style.fontSize = fdev * px + "px";
           node.style.lineHeight = hdev * px + "px";
           node.style.height = hdev * px + "px";
@@ -307,6 +534,7 @@
       });
       limitRow(boxes, W, (d.overlap_gap == null ? 50 : d.overlap_gap) * px, d.truncation_priority || "center",
         (d.margin_left == null ? 18 : d.margin_left) * px, (d.margin_right == null ? 18 : d.margin_right) * px);
+      paintInlineBars(el, px);
     });
     list(preset.progress_bars).forEach(function (b) {
       if (!b || !b.enabled) return;
@@ -326,6 +554,22 @@
         bar.style[vert ? "top" : "left"] = start + "px"; bar.style[anchor] = mv + "px";
         bar.style.setProperty("--be-pct", pct + "%");
         el.appendChild(bar); return;
+      }
+      if (CANVAS_STYLES[b.style || "solid"]) {
+        // the bar's rectangle in device pixels, as computeBarRect, then the
+        // plugin's own painter on a canvas of that size
+        var Wd = Math.round(W / px), Hd = Math.round(H / px), td = b.height || 20, m0 = b.margin_left || 0, m1 = b.margin_right || 0, mvd = b.margin_v || 0;
+        var rw = vert ? td : Wd - m0 - m1, rh = vert ? Hd - m0 - m1 : td;
+        var rx = vert ? (anchor === "left" ? mvd : Wd - mvd - td) : m0, ry = vert ? m0 : (anchor === "top" ? mvd : Hd - mvd - td);
+        if (rw < 1 || rh < 1) return;
+        var dir = b.direction || (vert ? "ttb" : "ltr"), cols = Object.assign({}, b.colors || {});
+        if (b.unread_height != null) cols.unread_height = b.unread_height;
+        var cv = barCanvas(rw, rh, px, {
+          style: b.style || "solid", fraction: fractionOf(s, b.type), vertical: dir === "ttb" || dir === "btt", reverse: dir === "rtl" || dir === "btt",
+          ticks: b.type === "book" ? sampleTicks(s, b.chapter_ticks, cols.tick_width_multiplier) : [], colors: cols
+        });
+        cv.style.position = "absolute"; cv.style.left = rx * px + "px"; cv.style.top = ry * px + "px";
+        el.appendChild(cv); return;
       }
       if (vert) {
         bar.style.width = th + "px"; bar.style.height = "auto"; bar.style[anchor] = mv + "px";

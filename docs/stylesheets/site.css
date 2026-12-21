@@ -189,8 +189,11 @@ body { font-family: var(--be-text); }
 .md-typeset figure.shot img { border: 2px solid var(--be-ink); }
 
 /* ---- a line of Bookends text, and a page of them ---- */
-.be-line { font-family: "Noto Sans", "KOReader Symbols", "FreeSans Symbols", "FreeSerif Symbols", sans-serif; white-space: nowrap; line-height: 1.36; }
+.be-line { font-family: "Noto Sans", "KOReader Symbols", "FreeSans Symbols", "FreeSerif Symbols", sans-serif; white-space: pre; line-height: 1.36; }
 .be-line--wide { display: flex; align-items: center; gap: .45em; width: 100%; }
+.be-page .be-line--wide { gap: 0; }
+.be-bar--canvas { flex: 1 1 0; min-width: 0; display: block; line-height: 0; }
+.be-barc { display: block; max-width: none; pointer-events: none; }
 .be-spacer { flex: 1; }
 .be-icon { display: inline-block; width: 1em; height: 1em; border: 1px solid currentColor; vertical-align: -.12em; }
 .be-bar { flex: 1 1 3em; min-width: 2em; height: .5em; display: inline-block; box-sizing: border-box; border: 1px solid currentColor; }
