@@ -208,11 +208,10 @@ body { font-family: var(--be-text); }
   position: absolute; inset: 13% 7% 13%; overflow: hidden;
   font-family: var(--be-text); font-size: 3.3cqw; line-height: 1.5; text-align: justify; color: var(--be-mid); opacity: .55;
 }
-.be-pos { position: absolute; display: flex; flex-direction: column; max-width: 92%; }
+.be-pos { position: absolute; display: flex; flex-direction: column; }
 .be-pos--l { align-items: flex-start; }
 .be-pos--c { align-items: center; text-align: center; }
 .be-pos--r { align-items: flex-end; text-align: right; }
-.be-pos:has(.be-line--wide) { width: 92%; }
 .be-full { position: absolute; flex: none; min-width: 0; }
 .be-full--v > span { width: 100%; }
 .be-page.is-failed, .be-page:empty { display: grid; place-items: center; font-family: var(--be-head); font-size: .7rem; color: var(--be-mid); }
@@ -303,10 +302,11 @@ body { font-family: var(--be-text); }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 
-/* the centre keeps its text; left and right give way, as on the device */
-.be-page:has(.be-pos--t.be-pos--c) .be-pos--t:is(.be-pos--l, .be-pos--r),
-.be-page:has(.be-pos--b.be-pos--c) .be-pos--b:is(.be-pos--l, .be-pos--r) { max-width: 31%; }
-.be-pos--l:not(:has(.be-line--wide)) .be-line, .be-pos--r:not(:has(.be-line--wide)) .be-line { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* a position the plugin would cut short: each line ends in an ellipsis */
+.be-pos--cut .be-line { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.be-bar--radial, .be-bar--radial_hollow { border: 0; border-radius: 50%; flex: none; min-width: 0;
+  background: conic-gradient(currentColor var(--be-pct, 19%), color-mix(in srgb, currentColor 22%, transparent) 0); }
+.be-bar--radial_hollow { -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%); mask: radial-gradient(circle, transparent 52%, #000 54%); }
 
 /* small screens: the name on one line, the centre lines unclipped */
 .be-hero__page { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }

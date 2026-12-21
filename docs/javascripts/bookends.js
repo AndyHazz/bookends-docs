@@ -198,7 +198,7 @@
       var c = src[i];
       if (c === "{") return table();
       if (c === '"' || c === "'") return str();
-      var m = /^(true|false|nil|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?|0x[0-9a-f]+)/i.exec(src.slice(i, i + 40));
+      var m = /^(true|false|nil|0x[0-9a-f]+|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)/i.exec(src.slice(i, i + 40));
       if (!m) throw new Error("bad value at " + i);
       i += m[0].length;
       return m[0] === "true" ? true : m[0] === "false" ? false : m[0] === "nil" ? null : Number(m[0]);
@@ -239,14 +239,15 @@
     // the screen scale it was made at (px_scale, short side / 600) is drawn at
     // that scale; the rest are drawn as a 1236px-wide screen shows them.
     var made = +preset.px_scale;
-    var px = W / (made >= 0.5 && made <= 6 ? made * 600 : 1236);
-    var pt = W / 600;           // font sizes: KOReader's scaled units
+    var dev = made >= 0.5 && made <= 6 ? made : 2.06;   // the device's scale: short side / 600
+    var px = W / (dev * 600);   // one device pixel, in preview pixels
     el.textContent = "";
     var d = preset.defaults || {};
     var scale = (d.font_scale || 100) / 100;
     var body = document.createElement("div"); body.className = "be-body"; body.textContent = FILLER + " " + FILLER; el.appendChild(body);
     var s = sample();
     ["t", "b"].forEach(function (row) {
+      var boxes = {};
       var edge = (row === "t" ? (d.margin_top == null ? 10 : d.margin_top) : (d.margin_bottom == null ? 10 : d.margin_bottom)) * px;
       ["l", "c", "r"].forEach(function (col) {
         var pos = (preset.positions || {})[row + col];
@@ -257,7 +258,7 @@
         var side = (col === "l" ? d.margin_left : d.margin_right); side = (side == null ? 18 : side) * px;
         if (col === "l") box.style.left = (side + (pos.h_offset || 0) * px) + "px";
         if (col === "r") box.style.right = (side + (pos.h_offset || 0) * px) + "px";
-        if (col === "c") { box.style.left = (d.margin_left == null ? 18 : d.margin_left) * px + "px"; box.style.right = (d.margin_right == null ? 18 : d.margin_right) * px + "px"; }
+        if (col === "c") { box.style.left = "50%"; box.style.translate = "-50% 0"; }
         list(pos.lines).forEach(function (fmt, k) {
           var idx = k + 1;
           var filter = at(pos.line_page_filter, idx);
@@ -265,8 +266,15 @@
           if (filter === "even" && s.page_num % 2 === 1) return;
           var node = renderLine(fmt, { sample: s, pxScale: px, barStyle: at(pos.line_bar_style, idx) });
           if (!node) return;
-          var size = (at(pos.line_font_size, idx) || d.font_size || 14) * scale * pt;
-          node.style.fontSize = Math.max(4, size) + "px";
+          // As KOReader sizes a line: the font size is rounded and scaled to
+          // device pixels, and the line box is the font's own height plus a
+          // small padding above and below (TextWidget's Size.padding.small).
+          var nominal = Math.max(1, Math.floor((at(pos.line_font_size, idx) || d.font_size || 14) * scale + 0.5));
+          var fdev = Math.ceil(nominal * dev);
+          var hdev = Math.ceil(fdev * 1.362) + 2 * Math.ceil(2 * dev);
+          node.style.fontSize = fdev * px + "px";
+          node.style.lineHeight = hdev * px + "px";
+          node.style.height = hdev * px + "px";
           var style = at(pos.line_style, idx) || "";
           if (/bold/.test(style)) node.style.fontWeight = "700";
           if (/italic/.test(style)) node.style.fontStyle = "italic";
@@ -275,25 +283,115 @@
           if (hn || vn) node.style.transform = "translate(" + hn + "px," + vn + "px)";
           box.appendChild(node);
         });
-        if (box.childNodes.length) el.appendChild(box);
+        if (box.childNodes.length) { el.appendChild(box); boxes[col] = { box: box, off: side + (pos.h_offset || 0) * px }; }
       });
+      limitRow(boxes, W, (d.overlap_gap == null ? 50 : d.overlap_gap) * px, d.truncation_priority || "center",
+        (d.margin_left == null ? 18 : d.margin_left) * px, (d.margin_right == null ? 18 : d.margin_right) * px);
     });
     list(preset.progress_bars).forEach(function (b) {
       if (!b || !b.enabled) return;
       var bar = document.createElement("div");
       var anchor = b.v_anchor || "bottom", vert = anchor === "left" || anchor === "right";
       bar.className = "be-full be-bar be-bar--" + (b.style || "solid") + (vert ? " be-full--v" : "");
-      var th = Math.max(1.5, (b.height || 4) * px);
+      var radial = /^radial/.test(b.style || "");
+      var th = Math.max(1.5, (b.height || (radial ? 60 : 20)) * px);
+      var pct = b.type === "chapter" ? 37 : 19;
+      // as computeBarRect: a side bar reads margin_left/right as its top and
+      // bottom insets; a radial bar is a square centred along the long axis
+      var a0 = (b.margin_left || 0) * px, a1 = (b.margin_right || 0) * px, mv = (b.margin_v || 0) * px;
+      var H = el.clientHeight || W * 4 / 3, span = (vert ? H : W) - a0 - a1;
+      if (radial) {
+        var sidePx = Math.min(th, span), start = a0 + (span - sidePx) / 2;
+        bar.style.width = bar.style.height = sidePx + "px";
+        bar.style[vert ? "top" : "left"] = start + "px"; bar.style[anchor] = mv + "px";
+        bar.style.setProperty("--be-pct", pct + "%");
+        el.appendChild(bar); return;
+      }
       if (vert) {
-        bar.style.width = th + "px"; bar.style[anchor] = (b.margin_v || 0) * px + "px";
-        bar.style.top = (b.margin_left || 0) * px + "px"; bar.style.bottom = (b.margin_right || 0) * px + "px";
+        bar.style.width = th + "px"; bar.style.height = "auto"; bar.style[anchor] = mv + "px";
+        bar.style.top = a0 + "px"; bar.style.bottom = a1 + "px";
       } else {
-        bar.style.height = th + "px"; bar.style[anchor] = (b.margin_v || 0) * px + "px";
-        bar.style.left = (b.margin_left || 0) * px + "px"; bar.style.right = (b.margin_right || 0) * px + "px";
+        bar.style.height = th + "px"; bar.style[anchor] = mv + "px";
+        bar.style.left = a0 + "px"; bar.style.right = a1 + "px";
       }
       var f = document.createElement("span");
-      f.style[vert ? "height" : "width"] = (b.type === "chapter" ? 37 : 19) + "%";
+      f.style[vert ? "height" : "width"] = pct + "%";
       bar.appendChild(f); el.appendChild(bar);
+    });
+  }
+
+  // The plugin's calculateRowLimits, in preview pixels: how wide the left,
+  // centre and right positions of one row may be before they are cut with an
+  // ellipsis. Widths are the text's own; a bar or spacer has none.
+  function textWidth(box) {
+    var w = 0, r = document.createRange();
+    [].forEach.call(box.children, function (line) {
+      var lw = 0;
+      if (line.classList.contains("be-line--wide")) {
+        [].forEach.call(line.childNodes, function (n) {
+          if (n.nodeType === 1 && /be-bar|be-spacer/.test(n.className)) return;
+          r.selectNode(n); lw += r.getBoundingClientRect().width;
+        });
+      } else { r.selectNodeContents(line); lw = r.getBoundingClientRect().width; }
+      if (lw > w) w = lw;
+    });
+    return w;
+  }
+  function rowLimits(lw, cw, rw, W, gap, off, priority, lo, ro) {
+    var L = {}, half, eff;
+    if (cw == null && lw != null && rw != null) {
+      eff = Math.max(0, W / 2 - gap / 2 - off);
+      if (lw <= eff && rw <= eff) return L;
+      if (lw <= eff) L.r = Math.max(0, W - gap - 2 * off - lw);
+      else if (rw <= eff) L.l = Math.max(0, W - gap - 2 * off - rw);
+      else { L.l = eff; L.r = eff; }
+      return L;
+    }
+    if (priority === "sides") {
+      var la = lw != null ? Math.min(lw, Math.max(0, W - off)) : 0, ra = rw != null ? Math.min(rw, Math.max(0, W - off)) : 0;
+      if (la > 0 && ra > 0) {
+        half = Math.max(0, W / 2 - gap / 2 - off);
+        if (la > half) { L.l = half; la = half; }
+        if (ra > half) { L.r = half; ra = half; }
+      }
+      if (cw != null) { var cm = Math.max(0, W - 2 * (Math.max(la, ra) + off + gap)); if (cw > cm) L.c = cm; }
+      return L;
+    }
+    if (cw != null) {
+      var cmax = Math.max(0, W - 2 * gap);
+      if (cw > cmax) { L.c = cmax; cw = cmax; }
+      var side = Math.max(0, (W - cw) / 2 - gap);
+      if (lw != null && lw > side - off) L.l = Math.max(0, side - off);
+      if (rw != null && rw > side - off) L.r = Math.max(0, side - off);
+    } else {
+      var room = Math.max(0, W - lo - ro);
+      if (lw != null && rw == null && lw > room) L.l = room;
+      if (rw != null && lw == null && rw > room) L.r = room;
+    }
+    return L;
+  }
+  function limitRow(b, W, gap, priority, ml, mr) {
+    var w = {}, elastic = {};
+    ["l", "c", "r"].forEach(function (k) {
+      if (!b[k]) return;
+      w[k] = textWidth(b[k].box);
+      elastic[k] = !!b[k].box.querySelector(".be-line--wide");
+    });
+    var lo = b.l ? b.l.off : ml, ro = b.r ? b.r.off : mr;
+    var L = rowLimits(w.l, w.c, w.r, W, gap, Math.max(lo, ro), priority, lo, ro);
+    ["l", "c", "r"].forEach(function (k) {
+      if (!b[k]) return;
+      var box = b[k].box, lim = L[k];
+      // a line alone on its row is still held inside the margins
+      if (lim == null) { var room = k === "c" ? W - 2 * Math.max(ml, mr) : W - ml - mr - (b[k].off - (k === "l" ? ml : mr)); if (w[k] > room) lim = room; }
+      if (elastic[k]) {
+        // a bar or spacer fills the room the neighbours leave
+        var lt = (w.l || 0) + (b.l ? lo : 0), rt = (w.r || 0) + (b.r ? ro : 0), avail;
+        if (k === "c") avail = W - 2 * (Math.max(lt, rt) + (lt || rt ? gap : Math.max(ml, mr)));
+        else if (b.c) avail = (W - (elastic.c ? 0 : w.c)) / 2 - gap - b[k].off;
+        else avail = W - b[k].off - (k === "l" ? (b.r ? rt + gap : mr) : (b.l ? lt + gap : ml));
+        box.style.width = Math.max(0, avail) + "px";
+      } else if (lim != null) { box.style.maxWidth = lim + "px"; box.classList.add("be-pos--cut"); }
     });
   }
 
