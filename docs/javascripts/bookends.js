@@ -576,8 +576,19 @@
         (d.margin_left == null ? 18 : d.margin_left) * px, (d.margin_right == null ? 18 : d.margin_right) * px);
       paintInlineBars(el, px);
     });
+    // Older files keep bar colours and tick sizes at the top level; the plugin
+    // moves them onto each enabled bar when it reads the file (its
+    // barColorsToPerBar). A bar's own values win.
+    var old = Object.assign({}, preset.bar_colors || {});
+    if (preset.tick_height_pct != null) old.tick_height_pct = preset.tick_height_pct;
+    if (preset.tick_width_multiplier != null) old.tick_width_multiplier = preset.tick_width_multiplier;
+    delete old.read_height_pct; delete old.unread_height_pct;
     list(preset.progress_bars).forEach(function (b) {
       if (!b || !b.enabled) return;
+      if (Object.keys(old).length) {
+        var own = (b.colors && typeof b.colors === "object") ? b.colors : {};
+        b = Object.assign({}, b, { colors: Object.assign({}, old, own) });
+      }
       var bar = document.createElement("div");
       var anchor = b.v_anchor || "bottom", vert = anchor === "left" || anchor === "right";
       bar.className = "be-full be-bar be-bar--" + (b.style || "solid") + (vert ? " be-full--v" : "");
