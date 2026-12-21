@@ -23,9 +23,9 @@ Everything Bookends shows is a line of text you can edit. These pages cover the 
 
     Bars inside a line, and bars across the screen.
 
-- [**Symbols**](symbols.md)
+- [**Icons**](icons.md)
 
-    The glyph picker.
+    The icons library, and your own icons.
 
 - [**Fonts**](fonts.md)
 

@@ -96,7 +96,7 @@ nav:
       - Formatting inside a line: lines/formatting.md
       - Show and hide with conditions: lines/conditionals.md
       - Progress bars: lines/progress-bars.md
-      - Symbols: lines/symbols.md
+      - Icons: lines/icons.md
       - Fonts: lines/fonts.md
   - Gestures and more:
       - settings/index.md

@@ -15,7 +15,7 @@ A fresh install starts with a preset called **Basic bookends**, so something sho
 
 1. In the Bookends menu, tap a position, for example **Bottom-center**.
 2. Tap **Add line**.
-3. Type a format string, or use the **Tokens** and **Symbols** buttons to insert placeholders.
+3. Type a format string, or use the **Tokens** and **Icons** buttons to insert placeholders.
 4. Tap **Save**. The line appears on the page straight away.
 
 ## Where lines can go
