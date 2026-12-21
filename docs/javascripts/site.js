@@ -161,6 +161,7 @@
       var name = el("strong", null, p.name); meta.appendChild(name);
       if (isNew) meta.appendChild(el("span", "be-g-new", "New"));
       meta.appendChild(el("span", "be-g-by", "by " + (p.author || "unknown")));
+      if (p.description) meta.appendChild(el("span", "be-g-desc", p.description));
       var n = cache.counts[p.slug];
       meta.appendChild(el("span", "be-g-n", (n ? n + (n === 1 ? " install" : " installs") + ", " : "") + "added " + when(p.added)));
       c.appendChild(meta);
