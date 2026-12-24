@@ -24,11 +24,14 @@ Tokens are placeholders that expand to live values. Type `%` followed by a name,
 | `%series_name` | Series name only | *The D’Artagnan Romances* |
 | `%series_num` | Series number only | *1* |
 | `%chap_title` | Chapter/section title (deepest level) | *Chapter 3: The Audience* |
-| `%chap_title_1`…`%chap_title_9` | Chapter title at TOC depth N (the picker offers 1 to 3; depths 4 to 9 can be typed, but only work on a line that also has another chapter token) | `%chap_title_1` > *Part One: Paris*, `%chap_title_2` > *April 1625* |
+| `%chap_title_1`…`%chap_title_9` | Chapter title at TOC depth N (the picker offers 1 to 3; type the others) | `%chap_title_1` > *Part One: Paris*, `%chap_title_2` > *April 1625* |
 | `%chap_title_num` | Just the number parsed out of the chapter title, when one is detected | *3* |
 | `%chap_title_name` | The chapter title with its leading number stripped | *The Audience* |
 | `%chap_num` | Current chapter number | *3* |
 | `%chap_count` | Total chapter count | *24* |
+| `%chap_num_1`…`%chap_num_9` | Chapter number counting only the entries at TOC depth N, through the whole book. Blank where no entry at that depth is open, such as on a part's title page. The picker offers 1 and 2 | `%chap_num_1` > *1*, `%chap_num_3` > *3* |
+| `%chap_count_1`…`%chap_count_9` | Number of entries at TOC depth N in the book | `%chap_count_2` > *7* |
+| `%published` | Year of publication: Calibre's, then Bookshelf's (a date you set there, or a catalogue's), then the book file's own | *1844* |
 | `%filename` | File name (no path/extension) | *The_Three_Musketeers* |
 | `%file_num` | This file's position among the documents in its folder | *5* |
 | `%file_count` | Documents in this file's folder | *10* |

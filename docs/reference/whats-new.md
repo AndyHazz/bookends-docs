@@ -3,15 +3,21 @@ description: What changed in recent versions of Bookends.
 ---
 # What's new
 
-These pages describe Bookends 5.31.0, with the changes waiting for the next release.
+These pages describe Bookends 6.0.0.
 
 The full history, with every fix, is on [GitHub Releases](https://github.com/AndyHazz/bookends.koplugin/releases).
 
-## Waiting for the next release
+## 6.0.0
 
-- Long-pressing under the text at the bottom of the page opens the skim dialog, even where nothing is drawn. The setting is now called **Long-press the status bar to skim document**.
-- `[if:chap_time_left_h>0]` and the page conditions agree with their tokens when KOReader's stable page numbers are on.
-- On Android, finishing an update offers to close KOReader so you can open it again.
+- [Page backgrounds](../settings/backgrounds.md): an image behind the text, with eight to start you off and a dark version of each for night mode.
+- [Build on a phone or computer](../presets/phone.md): lay out a preset in your browser and send it to your e-reader over Wi-Fi.
+- [Auto-hide](../settings/auto-hide.md): Bookends clears itself off the page after a few seconds, and comes back on a page turn, a tap or only a gesture.
+- Presets [fit the screen they're opened on](../presets/index.md#on-a-different-screen), and **Scale spacing…** changes all of a preset's margins and bar sizes at once.
+- New windows throughout: sliders and steppers, a colour picker, one page of settings for a line's bar, and swiping through the preset, token and icon libraries.
+- `%published` gives the year of publication, and `%chap_num_1`, `%chap_count_1` and so on number the chapters at one level of the contents.
+- Long-pressing under the text at the bottom of the page opens the skim dialog, even where nothing is drawn.
+- Arrow keys and page-turn buttons work in every window: see [Without a touch screen](../settings/buttons.md).
+- Conditions on pages and time left agree with their tokens when KOReader's stable page numbers are on.
 
 ## 5.31.0
 

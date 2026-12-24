@@ -11,6 +11,8 @@ Bookends has two kinds of progress bar: one that sits in a line of text, and one
 
 Add `%bar` to any line, or tap **+ Progress bar** in the line editor. The bar fills the space left on the line and can sit beside text, as in `%book_pct %bar`.
 
+!still bar-style | Bar style, from the line editor
+
 **Bar style…** in the editor sets:
 
 - **Type**: Chapter or Book

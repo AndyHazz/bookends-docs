@@ -16,6 +16,8 @@ Each position also has an **Enabled** switch and its own extra margins. Long-pre
 
 ## Editing a line
 
+!still line-editor | The line editor, over the page it is changing
+
 Type in the box, or use **Tokens** and **Icons** to insert from a list. Changes show on the page behind the editor as you make them. **Save** keeps them, and **Cancel** puts everything back. Tapping outside the editor doesn't close it.
 
 The buttons under the box style the whole line:

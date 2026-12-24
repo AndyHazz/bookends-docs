@@ -1,0 +1,38 @@
+---
+description: Lay out a preset on your phone or computer and send it to your e-reader over Wi-Fi.
+---
+# Build on a phone or computer
+
+Lay out a preset in the [builder](builder.md) on a bigger or quicker screen, and send it to your e-reader without a cable.
+
+<div class="be-stills" markdown>
+
+!still build-on-phone | The e-reader shows an address, a QR code and a code to type
+
+!still builder-phone | The builder on a phone
+
+</div>
+
+## Connect
+
+1. Put your phone or computer on the same Wi-Fi as the e-reader.
+2. On the e-reader, open a book and go to **Bookends > Preset > Build on a phone or computer…**
+3. Scan the QR code, or type the address into a browser and then the 4-digit code.
+
+The builder opens. Your phone needs the internet to load it, but your e-reader doesn't.
+
+## Send
+
+- **Send** saves the preset in your e-reader's library and puts it on the page. Change something and send again, and the same preset is updated.
+- **Open what is on your e-reader**, under **Keep it**, brings the preset you are using now into the builder.
+- **Page** has your [page background](../settings/backgrounds.md) too. Choose one, or send an image from your phone.
+
+Already started in the builder? Under **Keep it**, type the address and code your e-reader shows, and your preset goes with you.
+
+## When it stops
+
+The e-reader stops listening when you tap **Stop**, close the window or let it sleep, and after ten minutes without use. Your work in the builder is kept. Open **Build on a phone or computer…** again and type the new code.
+
+## Is it private?
+
+The preset goes straight from your browser to your e-reader over your own network. The e-reader only listens while that window is open, and only to someone with the code. Five wrong codes stop it.

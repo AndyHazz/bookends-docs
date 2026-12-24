@@ -101,10 +101,14 @@ nav:
           - Fonts: lines/fonts.md
       - Presets:
           - The preset library: presets/index.md
+          - Build on a phone or computer: presets/phone.md
           - A preset for each file type: presets/file-types.md
-      - Gestures and more:
+      - Backgrounds, gestures and more:
           - settings/index.md
+          - Page backgrounds: settings/backgrounds.md
+          - Hide Bookends while you read: settings/auto-hide.md
           - Gestures: settings/gestures.md
+          - Without a touch screen: settings/buttons.md
           - With Bookshelf: settings/bookshelf.md
   - Reference:
       - reference/index.md

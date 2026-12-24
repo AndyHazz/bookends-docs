@@ -68,11 +68,11 @@ Bookends puts page numbers, reading stats, progress bars, clocks and more anywhe
 
 <div class="be-stills" markdown>
 
-!still main-menu | The Bookends menu, with a line in each position
+!still background-ferns | A page background, with a layout of text and a progress bar
 
 !still line-editor | The line editor: changes show on the page as you type
 
-!still preset-gallery | The gallery in the preset library
+!still preset-library | The preset library, with presets from the gallery
 
 </div>
 

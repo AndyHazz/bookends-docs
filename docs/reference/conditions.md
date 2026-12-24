@@ -17,6 +17,8 @@ Every key you can test in an `[if:...]` block. For how the blocks work, see [Sho
 | `chap_pct_left` | 0-100 | Chapter percentage remaining (matches `%chap_pct_left`) |
 | `chap_num` | 1-N | Current chapter number (matches `%chap_num`) |
 | `chap_count` | count | Total chapter count, 0 for chapterless books (matches `%chap_count`) |
+| `chap_num_1`…`chap_num_3` | 1-N | Chapter number at that TOC depth, 0 when none is open (matches `%chap_num_1`) |
+| `chap_count_1`…`chap_count_3` | count | Entries at that TOC depth in the book (matches `%chap_count_1`) |
 | `chap_read` | count | Pages read in current chapter (matches `%chap_read`) |
 | `chap_pages` | count | Total pages in current chapter (matches `%chap_pages`) |
 | `chap_pages_left` | count | Pages left in current chapter (matches `%chap_pages_left`) |
@@ -78,7 +80,8 @@ Every key you can test in an `[if:...]` block. For how the blocks work, see [Sho
 | `chap_title` | string | Current chapter title (matches `%chap_title`) |
 | `chap_title_1` | string | Chapter title at depth 1 (matches `%chap_title_1`) |
 | `chap_title_2` | string | Chapter title at depth 2 (matches `%chap_title_2`) |
-| `chap_title_3` | string | Chapter title at depth 3 (matches `%chap_title_3`) |
+| `chap_title_3`…`chap_title_9` | string | Chapter title at that depth (matches `%chap_title_3` and so on) |
+| `published` | string | Year of publication (matches `%published`). `[if:not published]` means none was found |
 | `chap_title_num` | string | The number found in the chapter title, empty when there isn't one |
 | `chap_title_name` | string | The chapter title without its number |
 | `calibre{name}` | string | A Calibre column, as `%calibre{name}` shows it |

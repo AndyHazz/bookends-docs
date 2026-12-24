@@ -16,4 +16,6 @@ Lay out your lines on a sample page and see each change as you make it.
 
 The picture is drawn by this page with a sample book, so fonts differ a little on a real device. The preset is kept in this browser, and leaves it only as a file you download or when you send it to your own e-reader.
 
+To send a preset straight to your e-reader, see [Build on a phone or computer](phone.md).
+
 Every token and what it shows is on the [Tokens](../reference/tokens.md) page. To share a finished preset with other readers, see [The preset library](index.md#share-your-own).

@@ -12,6 +12,8 @@ In KOReader's **Gesture manager > Reader**, Bookends adds four actions you can g
 - **Bookends: cycle preset**, which steps through the presets you have starred in the [preset library](../presets/index.md)
 - **Bookends: open preset library**
 
+If you use [auto-hide](auto-hide.md), the first of these also brings Bookends back.
+
 ## Tapping the bottom centre
 
 KOReader's own bar hides and shows when you tap the bottom centre of the screen. Bookends can do the same, or something else. Under **Bookends > Bookends settings > Bottom center tap gesture**, choose **Toggle bookends**, **Cycle starred presets** or **Open preset library**. It starts on **Pass through**, which leaves the tap to KOReader.
