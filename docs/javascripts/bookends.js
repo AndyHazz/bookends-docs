@@ -700,7 +700,10 @@
     // that scale; the rest are drawn as a 1236px-wide screen shows them.
     var made = +preset.px_scale;
     var dev = made >= 0.5 && made <= 6 ? made : 2.06;   // the device's scale: short side / 600
-    var px = W / (dev * 600);   // one device pixel, in preview pixels
+    // One device pixel, in preview pixels. The scale follows the text, so where a
+    // DPI was set it doesn't give the width; a preset from version 6 records that.
+    var wide = preset.px_screen && +preset.px_screen.w;
+    var px = W / (made >= 0.5 && made <= 6 && wide >= 300 && wide <= 6000 ? wide : dev * 600);
     el.textContent = "";
     var d = preset.defaults || {};
     var scale = (d.font_scale || 100) / 100;

@@ -85,7 +85,15 @@
     m.description = typeof p.description === "string" ? p.description : "";
     if (p.defaults && typeof p.defaults === "object") m.defaults = Object.assign({}, m.defaults, clone(p.defaults));
     var made = +p.px_scale;
-    if (made >= 0.5 && made <= 6) m.screen = Math.round(made * 600);
+    // Text scale and width only part when a DPI is set on the device. px_screen
+    // records the width; without it (false) the width is worked out from the scale.
+    if (made >= 0.5 && made <= 6) {
+      var scr = p.px_screen && typeof p.px_screen === "object" ? p.px_screen : {}, wide = +scr.w;
+      if (wide >= 300 && wide <= 6000) {
+        m.screen = Math.round(wide); m.px_screen = clone(scr);
+        if (Math.abs(made * 600 / wide - 1) > 0.02) m.px_scale = made;
+      } else { m.screen = Math.round(made * 600); m.px_screen = false; }
+    }
     POS.forEach(function (pp) {
       var src = (p.positions || {})[pp[0]]; if (!src || typeof src !== "object") return;
       var out = m.pos[pp[0]];
@@ -105,7 +113,7 @@
     delete old.read_height_pct; delete old.unread_height_pct;
     if (Object.keys(old).length) m.bars.forEach(function (b) { if (b.enabled) b.colors = Object.assign({}, old, b.colors && typeof b.colors === "object" ? b.colors : {}); });
     Object.keys(p).forEach(function (k) {
-      if (["name", "author", "description", "defaults", "positions", "progress_bars", "px_scale", "schema_version", "bar_colors", "tick_height_pct", "tick_width_multiplier", "enabled"].indexOf(k) < 0) m.extra[k] = clone(p[k]);
+      if (["name", "author", "description", "defaults", "positions", "progress_bars", "px_scale", "px_screen", "schema_version", "bar_colors", "tick_height_pct", "tick_width_multiplier", "enabled"].indexOf(k) < 0) m.extra[k] = clone(p[k]);
     });
     // One shared background key means "both rows"; edit them as two and fold them back on the way out.
     if (m.extra.background_color != null) {
@@ -141,7 +149,8 @@
     p.progress_bars = clone(m.bars);
     // an empty colours table would switch on "Custom colours" for the bar
     p.progress_bars.forEach(function (b) { if (b.colors && !Object.keys(b.colors).length) delete b.colors; });
-    p.px_scale = Math.round(m.screen / 600 * 1000) / 1000;
+    p.px_scale = m.px_scale || Math.round(m.screen / 600 * 1000) / 1000;
+    if (m.px_screen !== false) p.px_screen = clone(m.px_screen) || { w: m.screen };
     p.schema_version = 5;
     return p;
   }
@@ -535,8 +544,14 @@
     function buildPage() {
       var d = m.defaults;
       function val(key, def, o) { return num(function () { return d[key]; }, function (v) { d[key] = v == null ? def : v; }, o); }
+      // A preset made on a screen that isn't in the list, or with a DPI set, keeps its own.
+      var made = { screen: m.screen, px_scale: m.px_scale, px_screen: m.px_screen }, sizes = SCREENS.map(function (s) { return [String(s[0]), s[1]]; });
+      var listed = !m.px_scale && sizes.some(function (s) { return s[0] === String(m.screen); }), dpi = m.px_screen && +m.px_screen.dpi;
+      if (!listed) sizes.unshift(["own", "As this preset was made: " + (m.px_screen ? "" : "about ") + m.screen + " px wide" + (dpi ? ", DPI set to " + dpi : "")]);
       group("Your screen", null, [
-        field("Closest match", select(SCREENS.map(function (s) { return [String(s[0]), s[1]]; }), function () { return String(m.screen); }, function (v) { m.screen = +v || 1236; })),
+        field("Closest match", select(sizes, function () { return listed ? String(m.screen) : "own"; }, function (v) {
+          if (v === "own") Object.assign(m, made); else { m.screen = +v || 1236; m.px_scale = null; m.px_screen = null; }
+        })),
         h("p", { class: "be-g-note be-b-after", text: "Text grows with the screen, but margins, bar sizes and nudges are counted in its pixels. With the nearest screen chosen, the page here is spaced as your device will space it." })
       ]);
       group("Text", null, [h("div", { class: "be-b-even" }, [
@@ -704,13 +719,13 @@
     // device. That page keeps the pairing code; nothing here reaches the device.
     // Opened on its own, this page can only hand its preset over by moving the
     // browser to the device's address.
-    function ask(msg) {
+    function ask(msg, ms) {
       return new Promise(function (res) {
         var id = ++link.n;
         link.waiting[id] = res;
         msg.id = id;
         window.parent.postMessage(msg, link.origin);
-        setTimeout(function () { if (link.waiting[id]) { delete link.waiting[id]; res({ ok: false, error: "Your e-reader did not answer." }); } }, 15000);
+        setTimeout(function () { if (link.waiting[id]) { delete link.waiting[id]; res({ ok: false, error: "Your e-reader did not answer." }); } }, ms || 15000);
       });
     }
     var MENU = "Bookends > Preset > Build on a phone or computer…";
@@ -864,7 +879,7 @@
     }
     function askBackground() {
       bg.asked = true;
-      ask({ bookends: "bg-get" }).then(function (r) {
+      ask({ bookends: "bg-get" }, 75000).then(function (r) {
         if (!r.ok) { bg.asked = false; drawBackground(); return; }
         bg.available = !!r.available;
         bg.images = Array.isArray(r.images) ? r.images.filter(function (f) { return typeof f === "string"; }) : [];
@@ -949,7 +964,7 @@
           say(bg.file ? "Sending the image…" : "Sending…");
           var go = bg.file ? bg.file.arrayBuffer() : Promise.resolve(null);
           go.then(function (bytes) {
-            return ask({ bookends: "bg-send", settings: settings, file: bytes ? { name: bg.file.name, bytes: bytes } : null });
+            return ask({ bookends: "bg-send", settings: settings, file: bytes ? { name: bg.file.name, bytes: bytes } : null }, 75000);
           }).then(function (r) {
             if (!r.ok) { say(!link.connected ? "Not sent: your e-reader is not connected. How to connect again is under “Keep it”." : (r.error || "Your e-reader did not take it.")); return; }
             if (r.name) {
