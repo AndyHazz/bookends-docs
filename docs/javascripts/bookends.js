@@ -7,44 +7,115 @@
   "use strict";
 
   // ---------------------------------------------------------------- sample book
+  // Page 42 of The Three Musketeers (Dumas, with Auguste Maquet; the 1844 novel
+  // is in the public domain), cut down to 218 pages. Its contents list has three
+  // levels, each {page, level, title}; chapter numbers, titles, page counts and
+  // tick marks are all read from it by the plugin's own rules.
+  var TOC = [
+    [1, 1, "Part One: Paris"], [1, 2, "April 1625"], [1, 3, "Chapter 1: The Three Presents"], [19, 3, "Chapter 2: The Antechamber"], [36, 3, "Chapter 3: The Audience"],
+    [55, 1, "Part Two: The Queen"], [55, 2, "Summer 1625"], [55, 3, "Chapter 4: A Court Intrigue"], [77, 2, "Autumn 1625"], [77, 3, "Chapter 5: The Plot Thickens"],
+    [101, 1, "Part Three: The Road"], [101, 2, "To London"], [101, 3, "Chapter 6: The Journey"], [127, 2, "The Return"], [127, 3, "Chapter 7: The Wife of Athos"],
+    [151, 1, "Part Four: La Rochelle"], [151, 2, "The Siege"], [151, 3, "Chapter 8: The Bastion"], [183, 2, "The Reckoning"], [183, 3, "Chapter 9: The Execution"]
+  ];
+  // The part of the book that a level-n heading covers, at this page.
+  function chapterAt(s, level) {
+    var from = 1, to = s.page_count + 1;
+    TOC.forEach(function (e) { if (e[1] > level) return; if (e[0] <= s.page_num) from = e[0]; else if (e[0] < to) to = e[0]; });
+    var pages = to - from, done = s.page_num - from, pct = pages > 1 ? Math.floor(done / (pages - 1) * 100) : 100;
+    return { read: done + 1, pages: pages, pages_left: to - 1 - s.page_num, pct: pct + "%", pct_left: (100 - pct) + "%" };
+  }
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  // The strftime letters people use in a clock or a date.
+  function strftime(spec, d) {
+    var h = d.getHours(), one = {
+      H: p2(h), I: p2(h % 12 || 12), M: p2(d.getMinutes()), S: p2(d.getSeconds()), p: h < 12 ? "AM" : "PM",
+      d: p2(d.getDate()), e: (d.getDate() < 10 ? " " : "") + d.getDate(), m: p2(d.getMonth() + 1), y: p2(d.getFullYear() % 100), Y: d.getFullYear(),
+      a: DAYS[d.getDay()].slice(0, 3), A: DAYS[d.getDay()], b: MONTHS[d.getMonth()].slice(0, 3), B: MONTHS[d.getMonth()], "%": "%"
+    };
+    one.h = one.b; one.R = one.H + ":" + one.M; one.T = one.R + ":" + one.S; one.F = one.Y + "-" + one.m + "-" + one.d; one.D = one.m + "/" + one.d + "/" + one.y;
+    return spec.replace(/%([a-zA-Z%])/g, function (all, c) { return one[c] === undefined ? all : one[c]; });
+  }
+  function ahead(minutes) { return new Date(Date.now() + minutes * 60000); }
+  // What a Calibre library might hold. Any other column shows its own name.
+  var CALIBRE = { mood: "adventurous", pubdate: "1844", publisher: "Baudry", rating: "4" };
   function sample() {
     var now = new Date();
     var h = now.getHours(), m = now.getMinutes();
-    var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
-    var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    var daysLong = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    var mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    var monLong = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var mon = MONTHS.map(function (x) { return x.slice(0, 3); });
     var t24 = p2(h) + ":" + p2(m);
     var t12 = ((h % 12) || 12) + ":" + p2(m) + (h < 12 ? " AM" : " PM");
-    return {
-      title: "The Great Gatsby", author: "F. Scott Fitzgerald", authors: "F. Scott Fitzgerald",
-      series: "", series_name: "", series_num: "", filename: "The_Great_Gatsby",
-      chap_title: "Chapter 3", chap_title_1: "Chapter 3", chap_title_2: "", chap_title_3: "",
-      chap_title_num: "3", chap_title_name: "", chap_num: 3, chap_count: 9,
+    var s = {
+      title: "The Three Musketeers", author: "Alexandre Dumas", authors: "Alexandre Dumas, Auguste Maquet",
+      author_1: "Alexandre Dumas", author_2: "Auguste Maquet", author_3: "", author_4: "", author_5: "",
+      author_count: 2, authors_short: "Alexandre Dumas and Auguste Maquet",
+      series: "The D’Artagnan Romances #1", series_name: "The D’Artagnan Romances", series_num: "1", filename: "The_Three_Musketeers",
+      file_num: 5, file_count: 12, published: "1844",
       page_num: 42, page_count: 218, pages_left: 176,
-      book_pct: "19%", book_pct_left: "81%", chap_pct: "37%", chap_pct_left: "63%",
-      chap_read: 7, chap_pages: 19, chap_pages_left: 12,
+      book_pct: "19%", book_pct_left: "81%",
       chap_time_left: "14m", book_time_left: "3h 45m",
       chap_time_left_h: 0, chap_time_left_m: 14, book_time_left_h: 3, book_time_left_m: 45,
-      chap_time_left_eta: t24, book_time_left_eta: t24, book_finish_date: "09 Jun",
+      chap_time_left_eta: strftime("%H:%M", ahead(14)), book_time_left_eta: strftime("%H:%M", ahead(225)), book_finish_date: strftime("%d %b", ahead(13 * 1440)),
       book_read_time: "2h 30m", session_time: "23m", session_pages: 14, session_pages_advanced: 14,
       pages_today: 32, time_today: "1h 15m", pages_today_book: 18, time_today_book: "40m",
+      pages_week_book: 41, time_week_book: "2h 30m", total_read_time: "186h 20m",
+      book_pages_read: 41, book_pct_read: 18, days_reading_book: 3, pages_per_day: 13,
       speed: 42, avg_page_time: "1m 12s", streak: 7, book_streak: 3, books_finished: 24,
       highlights: 3, notes: 1, bookmarks: 2, annotations: 6,
       time: t24, time_24h: t24, time_12h: t12,
       date: now.getDate() + " " + mon[now.getMonth()],
-      date_long: now.getDate() + " " + monLong[now.getMonth()] + " " + now.getFullYear(),
+      date_long: now.getDate() + " " + MONTHS[now.getMonth()] + " " + now.getFullYear(),
       date_numeric: p2(now.getDate()) + "/" + p2(now.getMonth() + 1) + "/" + now.getFullYear(),
-      weekday: daysLong[now.getDay()], weekday_short: days[now.getDay()],
+      weekday: DAYS[now.getDay()], weekday_short: DAYS[now.getDay()].slice(0, 3),
       batt: "73%", batt_icon: "\uE77F", wifi: "\uECA8", wifi_icon: "\uECA8",
       light: 18, light_pct: "56%", light_icon: "\uEDE6", warmth: 12, warmth_pct: "50%", warmth_icon: "\uE20A",
-      nightmode: "\uEC98", mem: "33%", ram: "128M", disk: "2.4G", invert: "",
-      format: "EPUB", lang: "en", status: "reading", status_label: "Reading", rating: "",
-      plugin_content: "", genre: "Fiction", genres: "Fiction",
-      // where each chapter starts, for the tick marks on a book bar
-      chapter_starts: [1, 19, 36, 55, 77, 101, 127, 151, 183]
+      nightmode: "\uEC98", mem: "33%", ram: "128M", sysused: "312M", disk: "2.4G", invert: "",
+      format: "EPUB", lang: "en", status: "reading", status_label: "Reading", rating: "★★★★☆", rating_number: 4,
+      description: "Young d’Artagnan leaves Gascony for Paris to join the King’s Musketeers.", size: "1.4 MB",
+      added: strftime("%F", ahead(-20 * 1440)), opened: strftime("%F", now), favourite: "★", favorite: "★",
+      quote: "“All for one, one for all.”", quote_source: "The Three Musketeers, Alexandre Dumas",
+      plugin_content: "Timer 12m", genre: "Adventure", genres: "Adventure, Historical fiction"
     };
+    var levels = [], seen = [], nums = []; // seen: entries so far at each level; nums: the open one's number
+    TOC.forEach(function (e, i) {
+      if (e[0] > s.page_num) return;
+      var d = e[1] - 1;
+      levels.length = d; levels.push(e[2]); s.chap_num = i + 1;
+      seen[d] = (seen[d] || 0) + 1; nums.length = d; nums[d] = seen[d];
+    });
+    s.chap_count = TOC.length;
+    for (var n = 1; n <= 9; n++) {
+      s["chap_title_" + n] = levels[n - 1] || "";
+      s["chap_num_" + n] = nums[n - 1] || "";
+      s["chap_count_" + n] = TOC.filter(function (e) { return e[1] === n; }).length || "";
+      var c = chapterAt(s, n);
+      ["read", "pages", "pages_left", "pct", "pct_left"].forEach(function (k) { s["chap_" + k + "_" + n] = c[k]; });
+      s["chap_time_left_" + n] = n < 3 ? "15m" : s.chap_time_left;
+      if (n === 9) ["read", "pages", "pages_left", "pct", "pct_left"].forEach(function (k) { s["chap_" + k] = c[k]; });
+    }
+    s.chap_title = levels[levels.length - 1];
+    var split = /^Chapter (\d+): (.*)$/.exec(s.chap_title);
+    s.chap_title_num = split ? split[1] : ""; s.chap_title_name = split ? split[2] : s.chap_title;
+    ["page_num", "page_count", "pages_left", "chap_read", "chap_pages", "chap_pages_left"].forEach(function (k) { s[k + "_lastdigit"] = String(s[k]).slice(-1); });
+    return s;
+  }
+  // A token's value, with what its braces ask for: decimal places, a date
+  // format, or the name of a Calibre column.
+  function valueOf(s, name, brace) {
+    var spec = (brace || "").slice(1, -1);
+    if (name === "datetime") return spec ? strftime(spec, new Date()) : undefined;
+    if (name === "calibre") { var col = spec.replace(/^#/, "").toLowerCase(); return CALIBRE[col] || col; }
+    if (spec && /^book_pct(_left)?$/.test(name) && /^[0-4]$/.test(spec)) {
+      var pct = +(s.page_num / s.page_count * 100).toFixed(+spec);
+      return (name === "book_pct" ? pct : 100 - pct).toFixed(+spec) + "%";
+    }
+    if (/%/.test(spec)) {
+      if (/^chap_time_left(_\d)?_eta$/.test(name)) return strftime(spec, ahead(14));
+      if (name === "book_time_left_eta") return strftime(spec, ahead(225));
+      if (name === "book_finish_date") return strftime(spec, ahead(13 * 1440));
+    }
+    return s[name];
   }
   // what [if:...] sees: numbers without their signs, plus a few states
   function conditionState(s) {
@@ -57,6 +128,9 @@
     c.page = s.page_num % 2 ? "odd" : "even"; c.chap_page = s.chap_read % 2 ? "odd" : "even";
     c.day = s.weekday_short; c.invert = "no"; c.full_width = "yes";
     c.chap_time_left = 14; c.book_time_left = 225; c.session = 23; c.session_time = 23;
+    c.authors = s.author_count; // [if:authors>1] counts them
+    c.time_today = 75; c.time_today_book = 40; c.time_week_book = 150; c.total_read_time = 11180;
+    Object.keys(CALIBRE).forEach(function (k) { c["calibre{" + k + "}"] = CALIBRE[k]; });
     return c;
   }
 
@@ -137,7 +211,7 @@
       if (name.length === 1 && TOKEN_ALIAS.hasOwnProperty(name)) name = TOKEN_ALIAS[name];
       else if (/^C\d$/.test(name)) name = "chap_title_" + name.charAt(1);
       sawToken = true;
-      var v = s[name];
+      var v = valueOf(s, name, b1 || b2);
       if (v === undefined) { // unknown here: a longer name may start with a known one
         return "";
       }
@@ -233,9 +307,11 @@
   // ---------------------------------------------------------------- bars
   // The plugin's paintProgressBar for the solid, bordered, rounded, metro and
   // wave styles, drawn on a canvas in device pixels with the same whole-pixel
-  // arithmetic. Radial and Pacman bars are still drawn with CSS.
+  // arithmetic, its radial styles pixel by pixel, and Pacman from its own sprite.
   var GREY = { black: "#000", g5: "#555", dark: "#888", grey: "#aaa", white: "#fff" };
-  var CANVAS_STYLES = { solid: 1, bordered: 1, rounded: 1, metro: 1, wavy: 1 };
+  var CANVAS_STYLES = { solid: 1, bordered: 1, rounded: 1, metro: 1, wavy: 1, radial: 1, radial_hollow: 1, pacman: 1 };
+  // The open-mouthed frame, 13 rows of 13 bits (bit 0 is the left column).
+  var PACMAN = [0x1F0, 0x7FC, 0xFFE, 0xFFE, 0x3FF, 0x07F, 0x01F, 0x07F, 0x3FF, 0xFFE, 0xFFE, 0x7FC, 0x1F0];
   // a stored colour: {hex}, {grey}, a grey level, or false for "none"
   function colour(v, def) {
     if (v === undefined || v === null) return def;
@@ -284,6 +360,86 @@
         var frac = reverse ? 1 - t[0] : t[0], pos = F(len * frac);
         if (pos > 0 && pos < len) fn(pos, t[1] || 1, t[2] || 1);
       });
+    }
+
+    if (style === "radial" || style === "radial_hollow") {
+      // A pie filled clockwise from 12 o'clock. Solid: the unread part is a
+      // smaller wedge. Hollow: the unread part is a thinner ring on the read
+      // ring's midline.
+      var radius = Math.max(2, F(Math.min(w, h) / 2)), pcx = x + F(w / 2), pcy = y + F(h / 2);
+      var rBg = colour(cBg, GREY.grey), rFill = colour(cFill, GREY.g5), rTick = colour(cTick, GREY.black), rBorder = colour(cBorder, GREY.black);
+      var hollow = style === "radial_hollow", innerR = hollow ? F(radius * 0.55) : 0, TAU = 2 * Math.PI, uR, uInner;
+      if (hollow) {
+        var midR = (radius + innerR) / 2, half = (radius - innerR) / 2;
+        var uHalf = unreadThick === readThick ? half : half * unreadThick / readThick;
+        uR = midR + uHalf; uInner = midR - uHalf;
+      } else {
+        uR = unreadThick === readThick ? radius : F(radius * unreadThick / readThick); uInner = 0;
+      }
+      var dot = function (dx, dy, size, c) { if (c) { ctx.fillStyle = c; ctx.fillRect(pcx + dx, pcy + dy, size, size); } };
+      var fracAt = function (dx, dy) { var a = Math.atan2(dx, -dy); if (a < 0) a += TAU; return a / TAU; };
+      // every pixel of the square of half-side R: its squared distance and whether it is in the read part
+      var sweep = function (R, fn) {
+        for (var yy = -R; yy < R; yy++) for (var xx = -R; xx < R; xx++) {
+          var dx = xx + 0.5, dy = yy + 0.5;
+          fn(xx, yy, dx * dx + dy * dy, fracAt(dx, dy) <= fraction);
+        }
+      };
+      sweep(radius, function (xx, yy, d2, read) {
+        if (read) { if (d2 <= radius * radius && d2 > innerR * innerR) dot(xx, yy, 1, rFill); }
+        else if (d2 <= uR * uR && d2 > uInner * uInner) dot(xx, yy, 1, rBg);
+      });
+      (ticks || []).forEach(function (t) {
+        var ang = t[0] * TAU - Math.PI / 2, ca = Math.cos(ang), sa = Math.sin(ang), inF = t[0] <= fraction;
+        var outer = inF ? radius : uR, inner = inF ? innerR : uInner;
+        if (!(outer > 0 && outer > inner)) return;
+        var from = Math.max(inner, F(outer - (outer - inner) * tickPct / 100));
+        for (var r = from; r <= outer; r++) {
+          var read = fracAt(r * ca, r * sa) <= fraction;
+          dot(F(r * ca), F(r * sa), t[1] || 1, (invertRead && read) ? colour(cInvert, GREY.white) : rTick);
+        }
+      });
+      var rb = colors.border_thickness != null ? colors.border_thickness : 1;
+      if (rBorder && rb > 0) {
+        var ring = function (R, outerR, uOuterR) { // a border of rb pixels inside each of the two radii
+          var a = Math.min(rb, outerR), b = Math.min(rb, uOuterR);
+          sweep(R, function (xx, yy, d2, read) {
+            if (read) { if (a > 0 && d2 <= outerR * outerR && d2 > (outerR - a) * (outerR - a)) dot(xx, yy, 1, rBorder); }
+            else if (b > 0 && uOuterR > 0 && d2 <= uOuterR * uOuterR && d2 > (uOuterR - b) * (uOuterR - b)) dot(xx, yy, 1, rBorder);
+          });
+        };
+        ring(radius, radius, uR);
+        if (hollow) ring(Math.max(innerR, Math.ceil(uInner)), innerR, uInner);
+        if (readThick !== unreadThick && fraction > 0 && fraction < 1) {
+          var join = function (angle, ra, rb2) { // a radial line joining the two edges where read meets unread
+            if (ra === rb2) return;
+            var ca = Math.cos(angle - Math.PI / 2), sa = Math.sin(angle - Math.PI / 2), hb = F(rb / 2);
+            for (var r = Math.min(ra, rb2); r <= Math.max(ra, rb2); r++) dot(F(r * ca) - hb, F(r * sa) - hb, Math.max(1, rb), rBorder);
+          };
+          [0, fraction * TAU].forEach(function (ang) {
+            join(ang, radius, uR);
+            if (hollow) join(ang, innerR, uInner);
+          });
+        }
+      }
+      return;
+    }
+
+    if (style === "pacman") {
+      // The read part is empty, the sprite sits where you are, and the dots
+      // and the pellet at the far end are what is left.
+      var pBlock = Math.max(2, F(thickness / 10)), pSize = 13 * pBlock, pFill = colour(cFill, "#222"), pDot = colour(cBg, GREY.dark);
+      var pStart = Math.max(0, Math.min(length - pSize, F(F(fraction * length) - pSize / 2))), pLead = pStart + pSize;
+      var pAt = reverse ? length - pSize - pStart : pStart, pCross = F((thickness - pSize) / 2);
+      PACMAN.forEach(function (bits, row) {
+        for (var col = 0; col < 13; col++) if (bits >> col & 1) pr(ox + pAt + (reverse ? 12 - col : col) * pBlock, oy + pCross + row * pBlock, pBlock, pBlock, pFill);
+      });
+      var dBlock = Math.max(3, F(thickness / 6)), pellet = length - dBlock * 2;
+      if (length < dBlock * 3) return;
+      var mark = function (pos, size) { pr(ox + (reverse ? length - pos - size : pos), oy + F((thickness - size) / 2), size, size, pDot); };
+      for (var dp = dBlock * 2; dp + dBlock <= pellet; dp += dBlock * 4) if (dp + dBlock > pLead) mark(dp, dBlock);
+      if (pellet >= pLead) mark(pellet, dBlock * 2);
+      return;
     }
 
     if (style === "metro") {
@@ -401,13 +557,15 @@
       });
     }
   }
-  // Chapter ticks as the plugin builds them: {fraction, width, depth}.
+  // Chapter ticks as the plugin builds them, {fraction, width, level}: one to a
+  // page, at the shallowest level that starts there, wider the shallower it is.
   function sampleTicks(s, level, multiplier) {
     if (!level || level === "off") return [];
-    var m = multiplier || 2, total = s.page_count || 1, out = [];
-    (s.chapter_starts || []).forEach(function (p) {
-      var f = p / total;
-      if (p > 1 && f > 0 && f < 1) out.push([f, Math.max(1, m - 1), 1]);
+    var m = multiplier || 2, most = level === "all" ? 9 : level === "level2" ? 2 : 1, seen = {}, out = [];
+    TOC.forEach(function (e) {
+      if (seen[e[0]] || e[0] <= 1) return;
+      seen[e[0]] = true;
+      if (e[1] <= most) out.push([e[0] / s.page_count, Math.max(1, (3 - e[1] + 1) * m - 1), e[1]]);
     });
     return out;
   }
@@ -422,6 +580,15 @@
     c.style.margin = (-pad * k) + "px"; c.dataset.pad = pad * k;
     var ctx = c.getContext("2d");
     if (ctx) { ctx.translate(pad, pad); paintBar(ctx, 0, 0, w, h, cfg.fraction, cfg.ticks, cfg.style, cfg.vertical, cfg.reverse, cfg.colors); }
+    // Shrunk by the browser, a one-pixel outline can vanish between two screen
+    // pixels, so bring it down to the screen's own size with smoothing first.
+    var dpr = window.devicePixelRatio || 1;
+    if (ctx && k * dpr < 0.95) {
+      var small = document.createElement("canvas"), sw = Math.max(1, Math.round(c.width * k * dpr)), sh = Math.max(1, Math.round(c.height * k * dpr));
+      small.width = sw; small.height = sh; small.className = c.className; small.style.cssText = c.style.cssText; small.dataset.pad = c.dataset.pad;
+      var sctx = small.getContext("2d");
+      if (sctx) { sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = "high"; sctx.drawImage(c, 0, 0, sw, sh); c = small; }
+    }
     c.setAttribute("role", "img"); c.setAttribute("aria-label", "Progress bar, " + Math.round(cfg.fraction * 100) + "%");
     return c;
   }
@@ -447,6 +614,8 @@
       var hd = h ? +h[1] : bar.h;
       b.className = "be-bar--canvas";
       b.style.height = hd * k + "px";
+      // a radial bar is a circle: never wider than it is tall
+      if (/^radial/.test(bar.style)) { b.style.flex = "0 0 auto"; b.style.width = Math.min(w ? +w[1] : hd, hd) * k + "px"; }
       b.__bar = { h: hd, style: bar.style, fraction: bar.fraction, ticks: bar.ticks, reverse: bar.reverse, colors: bar.colors, vertical: false };
       return b;
     }
@@ -521,7 +690,8 @@
   }
 
   // ---------------------------------------------------------------- a whole preset
-  var FILLER = "In my younger and more vulnerable years my father gave me some advice that I’ve been turning over in my mind ever since. “Whenever you feel like criticizing any one,” he told me, “just remember that all the people in this world haven’t had the advantages that you’ve had.” He didn’t say any more, but we’ve always been unusually communicative in a reserved way, and I understood that he meant a great deal more than that. In consequence, I’m inclined to reserve all judgments, a habit that has opened up many curious natures to me and also made me the victim of not a few veteran bores.";
+// The novel's opening, in the public-domain English translation (Project Gutenberg 1257).
+  var FILLER = "On the first Monday of the month of April, 1625, the market town of Meung, in which the author of Romance of the Rose was born, appeared to be in as perfect a state of revolution as if the Huguenots had just made a second La Rochelle of it. Many citizens, seeing the women flying toward the High Street, leaving their children crying at the open doors, hastened to don the cuirass, and supporting their somewhat uncertain courage with a musket or a partisan, directed their steps toward the hostelry of the Jolly Miller, before which was gathered, increasing every minute, a compact group, vociferous and full of curiosity. In those times panics were common, and few days passed without some city or other registering in its archives an event of this kind.";
   // Draws `preset` (a parsed table) into `el`, a .be-page box of any width.
   function renderPreset(el, preset) {
     var W = el.clientWidth || 300;
@@ -536,14 +706,71 @@
     var scale = (d.font_scale || 100) / 100;
     var body = document.createElement("div"); body.className = "be-body"; body.textContent = FILLER + " " + FILLER; el.appendChild(body);
     var s = sample();
+    // A stored text or background colour as CSS ({hex}, {grey} or a grey level).
+    function paint(v) {
+      if (v == null || v === false) return null;
+      if (typeof v === "object") {
+        if (typeof v.hex === "string" && /^#?[0-9a-f]{6}$/i.test(v.hex)) return v.hex[0] === "#" ? v.hex : "#" + v.hex;
+        v = v.grey;
+      }
+      if (typeof v !== "number") return null;
+      v = Math.max(0, Math.min(255, Math.floor(v)));
+      return "rgb(" + v + "," + v + "," + v + ")";
+    }
+    var textColour = paint(preset.text_color), symbolColour = paint(preset.symbol_color);
+    // Icon glyphs (the private-use blocks) take the symbol colour.
+    function tintSymbols(node) {
+      var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), found = [], t;
+      while ((t = w.nextNode())) if (/[\uE000-\uF8FF]|[\uDB80-\uDBFF][\uDC00-\uDFFF]/.test(t.nodeValue)) found.push(t);
+      found.forEach(function (t) {
+        var frag = document.createDocumentFragment();
+        t.nodeValue.split(/((?:[\uE000-\uF8FF]|[\uDB80-\uDBFF][\uDC00-\uDFFF])+)/).forEach(function (part, n) {
+          if (!part) return;
+          if (n % 2) { var sp = document.createElement("span"); sp.style.color = symbolColour; sp.textContent = part; frag.appendChild(sp); }
+          else frag.appendChild(document.createTextNode(part));
+        });
+        t.parentNode.replaceChild(frag, t);
+      });
+    }
     ["t", "b"].forEach(function (row) {
       var boxes = {};
+      // The background fill behind this row, as the plugin sizes it: from the
+      // screen edge to the inner edge of the tallest place in the row, plus
+      // half a line of breathing room. In device pixels until it is drawn.
+      var fillEdge = 0, fillBasis = 0, fillAny = false;
+      var marginDev = row === "t" ? (d.margin_top == null ? 10 : d.margin_top) : (d.margin_bottom == null ? 10 : d.margin_bottom);
+      ["l", "c", "r"].forEach(function (col) {
+        var pos = (preset.positions || {})[row + col];
+        if (!pos) return;
+        var total = 0, first = 0, last = 0;
+        list(pos.lines).forEach(function (fmt, k) {
+          var filter = at(pos.line_page_filter, k + 1);
+          if (filter === "odd" && s.page_num % 2 === 0) return;
+          if (filter === "even" && s.page_num % 2 === 1) return;
+          var size = Math.max(1, Math.floor((at(pos.line_font_size, k + 1) || d.font_size || 14) * scale + 0.5));
+          var lh = Math.floor(Math.floor(size * dev + 0.5) * 1.2 + 0.5);
+          if (!total) first = lh;
+          last = lh; total += lh;
+        });
+        var inner = (pos.v_offset || 0) + marginDev + total, basis = row === "t" ? last : first;
+        if (inner > fillEdge) { fillEdge = inner; fillBasis = basis; }
+        else if (inner === fillEdge && basis > fillBasis) fillBasis = basis;
+        if (!pos.disabled && total > 0) fillAny = true;
+      });
+      var own = preset[row === "t" ? "background_color_top" : "background_color_bottom"];
+      var fillColour = paint(own != null ? own : preset.background_color);
+      if (fillColour && fillAny) {
+        var band = document.createElement("div"); band.className = "be-fill";
+        band.style.cssText = "position:absolute;left:0;right:0;" + (row === "t" ? "top" : "bottom") + ":0;height:" + (fillEdge + Math.floor(fillBasis * 0.5 + 0.5)) * px + "px;background:" + fillColour;
+        el.appendChild(band);
+      }
       var edge = (row === "t" ? (d.margin_top == null ? 10 : d.margin_top) : (d.margin_bottom == null ? 10 : d.margin_bottom)) * px;
       ["l", "c", "r"].forEach(function (col) {
         var pos = (preset.positions || {})[row + col];
         if (!pos || pos.disabled) return;
         var box = document.createElement("div");
         box.className = "be-pos be-pos--" + row + " be-pos--" + col;
+        if (textColour) box.style.color = textColour;
         box.style[row === "t" ? "top" : "bottom"] = (edge + (pos.v_offset || 0) * px) + "px";
         var side = (col === "l" ? d.margin_left : d.margin_right); side = (side == null ? 18 : side) * px;
         if (col === "l") box.style.left = (side + (pos.h_offset || 0) * px) + "px";
@@ -564,7 +791,7 @@
           // a chapter bar unless its type names the book.
           var btype = at(pos.line_bar_type, idx) || "", bticks = at(pos.line_bar_chapter_ticks, idx);
           var isBook = /^book/.test(btype);
-          var tickLevel = btype === "book" ? bticks : /^book_ticks/.test(btype) ? "all" : null;
+          var tickLevel = btype === "book" ? bticks : { book_ticks: "level1", book_ticks2: "level2", book_ticks_all: "all" }[btype];
           var node = renderLine(fmt, { sample: s, pxScale: px, barStyle: at(pos.line_bar_style, idx), bar: {
             style: at(pos.line_bar_style, idx) || "bordered", h: at(pos.line_bar_height, idx) || fdev,
             fraction: fractionOf(s, isBook ? "book" : "chapter"), ticks: isBook ? sampleTicks(s, tickLevel) : [],
@@ -585,6 +812,7 @@
           if (at(pos.line_uppercase, idx)) node.style.textTransform = "uppercase";
           var hn = (at(pos.line_h_nudge, idx) || 0) * px, vn = (at(pos.line_v_nudge, idx) || 0) * px;
           if (hn || vn) node.style.transform = "translate(" + hn + "px," + vn + "px)";
+          if (symbolColour) tintSymbols(node);
           box.appendChild(node);
         });
         if (box.childNodes.length) { el.appendChild(box); boxes[col] = { box: box, off: side + (pos.h_offset || 0) * px }; }
@@ -616,19 +844,16 @@
       // bottom insets; a radial bar is a square centred along the long axis
       var a0 = (b.margin_left || 0) * px, a1 = (b.margin_right || 0) * px, mv = (b.margin_v || 0) * px;
       var H = el.clientHeight || W * 4 / 3, span = (vert ? H : W) - a0 - a1;
-      if (radial) {
-        var sidePx = Math.min(th, span), start = a0 + (span - sidePx) / 2;
-        bar.style.width = bar.style.height = sidePx + "px";
-        bar.style[vert ? "top" : "left"] = start + "px"; bar.style[anchor] = mv + "px";
-        bar.style.setProperty("--be-pct", pct + "%");
-        el.appendChild(bar); return;
-      }
       if (CANVAS_STYLES[b.style || "solid"]) {
         // the bar's rectangle in device pixels, as computeBarRect, then the
         // plugin's own painter on a canvas of that size
-        var Wd = Math.round(W / px), Hd = Math.round(H / px), td = b.height || 20, m0 = b.margin_left || 0, m1 = b.margin_right || 0, mvd = b.margin_v || 0;
+        var Wd = Math.round(W / px), Hd = Math.round(H / px), td = b.height || (radial ? 60 : 20), m0 = b.margin_left || 0, m1 = b.margin_right || 0, mvd = b.margin_v || 0;
         var rw = vert ? td : Wd - m0 - m1, rh = vert ? Hd - m0 - m1 : td;
         var rx = vert ? (anchor === "left" ? mvd : Wd - mvd - td) : m0, ry = vert ? m0 : (anchor === "top" ? mvd : Hd - mvd - td);
+        if (radial) { // a square centred along the long axis
+          var sideD = Math.min(td, vert ? rh : rw);
+          if (vert) { ry += Math.floor((rh - sideD) / 2); rh = sideD; } else { rx += Math.floor((rw - sideD) / 2); rw = sideD; }
+        }
         if (rw < 1 || rh < 1) return;
         var dir = b.direction || (vert ? "ttb" : "ltr"), cols = Object.assign({}, b.colors || {});
         if (b.unread_height != null) cols.unread_height = b.unread_height;
@@ -727,5 +952,15 @@
     });
   }
 
-  window.Bookends = { renderLine: renderLine, renderPreset: renderPreset, parseLua: parseLua, sample: sample, fontsReady: fontsReady };
+  // One bar on its own, w by h CSS pixels, drawn at the screen's own resolution.
+  function barSwatch(w, h, cfg) {
+    var k = 1 / Math.max(1, Math.round(window.devicePixelRatio || 1) * (cfg.zoom || 1)), box = document.createElement("span");
+    box.className = "be-swatchbar"; box.style.width = w + "px"; box.style.height = h + "px";
+    var c = barCanvas(Math.round(w / k), Math.round(h / k), k, cfg);
+    c.removeAttribute("role"); c.removeAttribute("aria-label"); c.setAttribute("aria-hidden", "true");
+    box.appendChild(c);
+    return box;
+  }
+
+  window.Bookends = { barSwatch: barSwatch, renderLine: renderLine, renderPreset: renderPreset, parseLua: parseLua, sample: sample, fontsReady: fontsReady };
 })();

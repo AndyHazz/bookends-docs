@@ -53,6 +53,8 @@ extra_css:
 extra_javascript:
   - javascripts/bookends.js
   - javascripts/site.js
+  - javascripts/builder.js
+  - javascripts/tokens.js
 
 markdown_extensions:
   - admonition
@@ -64,6 +66,7 @@ markdown_extensions:
   - abbr
   - toc:
       permalink: true
+      title: On this page
   - pymdownx.details
   - pymdownx.superfences
   - pymdownx.tabbed:
@@ -84,25 +87,27 @@ nav:
       - Install Bookends: get-started/install.md
       - Your first line: get-started/first-line.md
       - "Replace KOReader's status bar": get-started/stock-status-bar.md
-  - Presets:
-      - The preset library: presets/index.md
-      - Browse the gallery: presets/gallery.md
-      - A preset for each file type: presets/file-types.md
-  - Write your lines:
-      - lines/index.md
-      - The line editor: lines/editor.md
-      - Formatting inside a line: lines/formatting.md
-      - Show and hide with conditions: lines/conditionals.md
-      - Progress bars: lines/progress-bars.md
-      - Icons: lines/icons.md
-      - Fonts: lines/fonts.md
-  - Gestures and more:
-      - settings/index.md
-      - Gestures: settings/gestures.md
-      - With Bookshelf: settings/bookshelf.md
+  - Gallery: presets/gallery.md
+  - Builder: presets/builder.md
+  - Tokens: reference/tokens.md
+  - Guide:
+      - Write your lines:
+          - lines/index.md
+          - The line editor: lines/editor.md
+          - Formatting inside a line: lines/formatting.md
+          - Show and hide with conditions: lines/conditionals.md
+          - Progress bars: lines/progress-bars.md
+          - Icons: lines/icons.md
+          - Fonts: lines/fonts.md
+      - Presets:
+          - The preset library: presets/index.md
+          - A preset for each file type: presets/file-types.md
+      - Gestures and more:
+          - settings/index.md
+          - Gestures: settings/gestures.md
+          - With Bookshelf: settings/bookshelf.md
   - Reference:
       - reference/index.md
-      - Tokens: reference/tokens.md
       - Condition keys: reference/conditions.md
       - Settings: reference/settings.md
       - "KOReader's status bar, item by item": reference/stock-status-bar.md

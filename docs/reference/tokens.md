@@ -1,11 +1,13 @@
 ---
 description: Every Bookends token, with what it shows and an example.
+hide:
+  - navigation
 ---
 # Tokens
 
 Tokens are placeholders that expand to live values. Type `%` followed by a name, or use the **Tokens** button in the line editor.
 
-You don't need to memorise these: the picker lists them all, and the editor's live preview shows what each one gives for the book you have open.
+<div data-be-tokens></div>
 
 !!! note "Older one-letter tokens"
     Tokens such as `%A` or `%J` from before version 5 still work, so existing presets don't need changing. When you open one in the editor they are rewritten to the names below, so you can see what they mean.
@@ -14,44 +16,44 @@ You don't need to memorise these: the picker lists them all, and the editor's li
 
 | Token | Description | Example |
 |-------|-------------|---------|
-| `%title` | Document title | *The Great Gatsby* |
-| `%author` | First author | *F. Scott Fitzgerald* |
-| `%authors` | All authors, comma-joined | *Neil Gaiman, Terry Pratchett* |
-| `%author_2` | Second author (empty if none) | *Terry Pratchett* |
-| `%series` | Series with index | *Dune #1* |
-| `%series_name` | Series name only | *Dune* |
+| `%title` | Document title | *The Three Musketeers* |
+| `%author` | First author | *Alexandre Dumas* |
+| `%authors` | All authors, comma-joined | *Alexandre Dumas, Auguste Maquet* |
+| `%author_2` | Second author (empty if none) | *Auguste Maquet* |
+| `%series` | Series with index | *The D’Artagnan Romances #1* |
+| `%series_name` | Series name only | *The D’Artagnan Romances* |
 | `%series_num` | Series number only | *1* |
-| `%chap_title` | Chapter/section title (deepest level) | *Chapter 3: The Valley* |
-| `%chap_title_1`…`%chap_title_9` | Chapter title at TOC depth N (the picker offers 1 to 3; depths 4 to 9 can be typed, but only work on a line that also has another chapter token) | `%chap_title_1` > *Part II*, `%chap_title_2` > *Chapter 3* |
+| `%chap_title` | Chapter/section title (deepest level) | *Chapter 3: The Audience* |
+| `%chap_title_1`…`%chap_title_9` | Chapter title at TOC depth N (the picker offers 1 to 3; depths 4 to 9 can be typed, but only work on a line that also has another chapter token) | `%chap_title_1` > *Part One: Paris*, `%chap_title_2` > *April 1625* |
 | `%chap_title_num` | Just the number parsed out of the chapter title, when one is detected | *3* |
-| `%chap_title_name` | The chapter title with its leading number stripped | *The Valley* |
+| `%chap_title_name` | The chapter title with its leading number stripped | *The Audience* |
 | `%chap_num` | Current chapter number | *3* |
 | `%chap_count` | Total chapter count | *24* |
-| `%filename` | File name (no path/extension) | *The_Great_Gatsby* |
+| `%filename` | File name (no path/extension) | *The_Three_Musketeers* |
 | `%file_num` | This file's position among the documents in its folder | *5* |
 | `%file_count` | Documents in this file's folder | *10* |
-| `%author_count` | Number of authors | *3* |
+| `%author_count` | Number of authors | *2* |
 | `%authors_short` | Short author list, collapsing to "et al." at three or more | *Frank Herbert, Brian Herbert, et al.* |
 | `%status` | Reading status value: `unread`, `reading`, `on_hold`, `finished` (never translated, so conditionals stay reliable) | *finished* |
 | `%status_label` | The same status as a word, translated | *Finished* |
 | `%rating` | Your rating as stars | *★★★★☆* |
 | `%rating_number` | Your rating as a number | *4* |
-| `%description` | Book description / blurb | *A desert planet…* |
-| `%size` | File size | *2 KB* |
+| `%description` | Book description / blurb | *Young d’Artagnan leaves Gascony…* |
+| `%size` | File size | *1.4 MB* |
 | `%added` | Date added, from the file's own date | *2024-03-09* |
 | `%opened` | Date the book was last opened | *2024-07-03* |
 | `%favourite` | A star when the book is in Favourites, empty otherwise | *★* |
-| `%quote` | A highlight from this book, in quotation marks | *“The spice must flow.”* |
-| `%quote_source` | Title and author, to caption `%quote` | *Dune, Frank Herbert* |
+| `%quote` | A highlight from this book, in quotation marks | *“All for one, one for all.”* |
+| `%quote_source` | Title and author, to caption `%quote` | *The Three Musketeers, Alexandre Dumas* |
 | `%lang` | Book language | *en* |
-| `%genre` | First genre, from the book's Keywords | *Fantasy* |
-| `%genres` | All genres, comma-separated | *Fantasy, Fiction* |
+| `%genre` | First genre, from the book's Keywords | *Adventure* |
+| `%genres` | All genres, comma-separated | *Adventure, Historical fiction* |
 | `%format` | Document format | *EPUB* |
 | `%highlights` | Number of highlights | *3* |
 | `%notes` | Number of notes | *1* |
 | `%bookmarks` | Number of bookmarks | *5* |
 | `%annotations` | Total annotations (highlights + notes + bookmarks) | *9* |
-| `%calibre{name}` | Any Calibre column, by its lookup name (the `#` is optional) | *cosy* |
+| `%calibre{name}` | Any Calibre column, by its lookup name (the `#` is optional) | *adventurous* |
 
 > **Genres.** `%genre` and `%genres` read the book's **Keywords** field, the one KOReader shows under *Book information* and lets you edit there. Keywords separated by commas, semicolons, pipes or line breaks each count as a genre, and a spaced slash splits a subject heading, so `Fiction / Fantasy` reads as two. A slash with no spaces around it stays part of the tag. If a book has no keywords both tokens are empty, so `[if:genres]` hides the line rather than leaving a gap.
 

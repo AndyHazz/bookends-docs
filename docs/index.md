@@ -9,64 +9,60 @@ hide:
 <div class="be-hero">
 <div class="be-frame">
 <div class="be-hero__page" data-be-hero>
-<div data-be-pos="tl" data-be-line="%title"></div>
-<div data-be-pos="tc" data-be-line="%weekday, %date"></div>
-<div data-be-pos="tr" data-be-line="%time_12h"></div>
+<button type="button" data-be-pos="tl" data-be-line="%title"></button>
+<button type="button" data-be-pos="tc" data-be-line="%weekday, %date"></button>
+<button type="button" data-be-pos="tr" data-be-line="%time_12h"></button>
 <div class="be-hero__mid">
 <h1>Bookends</h1>
 <p>Customisable text overlays for KOReader.</p>
 <a class="md-button md-button--primary" href="get-started/">Get started</a>
 <a class="md-button" href="presets/gallery/">Browse the gallery</a>
 </div>
-<div data-be-pos="bl" data-be-line="%chap_title"></div>
-<div data-be-pos="bc" data-be-from="try" data-be-line="Page %page_num of %page_count"></div>
-<div data-be-pos="br" data-be-line="%book_pct"></div>
+<button type="button" data-be-pos="bl" data-be-line="%chap_title"></button>
+<button type="button" data-be-pos="bc" data-be-line="Page %page_num of %page_count"></button>
+<button type="button" data-be-pos="br" data-be-line="%book_pct"></button>
 </div>
 </div>
 <div class="be-try">
-<label for="be-try">Write the bottom line yourself</label>
-<input id="be-try" type="text" value="Page %page_num of %page_count" spellcheck="false" autocomplete="off">
+<label for="be-try">Write the <span data-be-where>bottom centre</span> line</label>
+<div class="be-try__row">
+<input id="be-try" type="text" value="Page %page_num of %page_count" spellcheck="false" autocomplete="off" autocapitalize="off">
+<a class="md-button" data-be-carry href="presets/builder/">Carry on in the builder</a>
+</div>
 <div class="be-try__examples">
 <span>Or try:</span>
 <button type="button" data-be-example="%book_pct %bar">%book_pct %bar</button>
 <button type="button" data-be-example="[b]%chap_title[/b] - %chap_pages_left pages left">[b]%chap_title[/b] - %chap_pages_left pages left</button>
 <button type="button" data-be-example="[if:time>22:00]Past ten. [/if]%chap_time_left left in chapter">[if:time&gt;22:00]Past ten. [/if]%chap_time_left left in chapter</button>
-<button type="button" data-be-example="%highlights highlight(s), %bookmarks bookmark(s)">%highlights highlight(s), %bookmarks bookmark(s)</button>
 </div>
 </div>
 </div>
 
-Bookends puts page numbers, reading stats, progress bars, clocks and more anywhere on the reading screen. Each of the six positions around the page holds lines of text that you write, with tokens such as `%page_num` standing in for live values. The frame above works the same way.
+Bookends puts page numbers, reading stats, progress bars, clocks and more anywhere on the reading screen. Each of the six places around the page holds lines of text that you write, with tokens such as `%page_num` standing in for live values. The frame above works the same way: choose a place and change its line.
 
-## Find your way in
+## The gallery
 
-<div class="grid cards" markdown>
+<p class="be-lead">Whole layouts shared by other readers, ready to install from your device. <span data-be-count></span></p>
 
--   **New to Bookends**
+<div class="be-strip" data-be-strip></div>
 
-    Install it and put your first line on the page.
+[Browse the gallery](presets/gallery.md){ .md-button }
 
-    [Get started](get-started/index.md)
+## The builder
 
--   **Looking for a ready-made layout**
+<p class="be-lead">Lay out a preset in your browser, starting from a blank page or anything in the gallery, then take it to your device as a file.</p>
 
-    See what other readers have shared, here or on your device.
+<div class="be-demo" data-be-demo></div>
 
-    [Browse the gallery](presets/gallery.md)
+[Open the builder](presets/builder.md){ .md-button data-be-demo-open="" }
 
--   **Building your own**
+## The tokens
 
-    Tokens, conditions, bars, fonts and colours.
+<p class="be-lead">Anything Bookends can show has a name you type in a line. Look one up by what you want to see.</p>
 
-    [Write your lines](lines/index.md)
+<div data-be-finder></div>
 
--   **Looking something up**
-
-    Every token, condition key and setting.
-
-    [Reference](reference/index.md)
-
-</div>
+[See every token](reference/tokens.md){ .md-button }
 
 ## On the device
 

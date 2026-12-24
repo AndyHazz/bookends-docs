@@ -3,7 +3,9 @@ description: Progress bars inside a line of text, and full-width bars across the
 ---
 # Progress bars
 
-Bookends has two kinds of progress bar: one that sits in a line of text, and one that runs across the screen as its own layer.
+Bookends has two kinds of progress bar: one that sits in a line of text, and one that runs across the screen as its own layer. Both come in eight styles:
+
+<div data-be-bars><p>Bordered, Solid, Rounded, Metro, Wave, Radial, Radial hollow and Pacman.</p></div>
 
 ## A bar in a line
 
