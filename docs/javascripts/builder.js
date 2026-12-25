@@ -10,7 +10,8 @@
     var src = (document.currentScript && document.currentScript.src) || "";
     return src.replace(/javascripts\/[^\/]*$/, "");
   })();
-  var STORE = "bookends-builder-1";
+  var STORE = "bookends-builder-1", PAIRED = "bookends-builder-paired";
+  var INSTALL = "https://bookends-submit.andy-nmc.workers.dev/install";
   var POS = [["tl", "Top left"], ["tc", "Top centre"], ["tr", "Top right"], ["bl", "Bottom left"], ["bc", "Bottom centre"], ["br", "Bottom right"]];
   var MAX_BARS = 8;
   // short side of the screen in pixels; the plugin's scale is this over 600
@@ -113,7 +114,7 @@
     delete old.read_height_pct; delete old.unread_height_pct;
     if (Object.keys(old).length) m.bars.forEach(function (b) { if (b.enabled) b.colors = Object.assign({}, old, b.colors && typeof b.colors === "object" ? b.colors : {}); });
     Object.keys(p).forEach(function (k) {
-      if (["name", "author", "description", "defaults", "positions", "progress_bars", "px_scale", "px_screen", "schema_version", "bar_colors", "tick_height_pct", "tick_width_multiplier", "enabled"].indexOf(k) < 0) m.extra[k] = clone(p[k]);
+      if (["name", "author", "description", "defaults", "positions", "progress_bars", "px_scale", "px_screen", "schema_version", "bar_colors", "tick_height_pct", "tick_width_multiplier", "enabled", "gallery"].indexOf(k) < 0) m.extra[k] = clone(p[k]);
     });
     // One shared background key means "both rows"; edit them as two and fold them back on the way out.
     if (m.extra.background_color != null) {
@@ -196,8 +197,14 @@
     try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved && saved.pos && saved.defaults) m = Object.assign(blank(), saved); } catch (e) {}
     if (!m) m = starter();
 
-    var link = { on: false, connected: false, reason: null, origin: null, n: 0, waiting: {}, pinged: 0,
-      framed: window.parent !== window && new URLSearchParams(location.search).get("device") === "1" };
+    // The gallery is another page: what is framed by an e-reader's page has to
+    // still know it on the way back from there.
+    var framed = false;
+    if (window.parent !== window) {
+      framed = new URLSearchParams(location.search).get("device") === "1";
+      try { if (framed) sessionStorage.setItem(PAIRED, "1"); else framed = sessionStorage.getItem(PAIRED) === "1"; } catch (e) {}
+    }
+    var link = { on: false, connected: false, reason: null, origin: null, n: 0, waiting: {}, pinged: 0, framed: framed };
     var devBox = h("div", { class: "be-b-dev" });
     // The page background: a setting on the e-reader, not part of the preset.
     var bg = { asked: false, available: null, images: [], image: "", file: null, pic: null, canvas: null, key: "",
@@ -269,8 +276,9 @@
     foldSoon();
 
     var drawQueued = false;
+    function store() { try { localStorage.setItem(STORE, JSON.stringify(m)); } catch (e) {} }
     function changed() {
-      try { localStorage.setItem(STORE, JSON.stringify(m)); } catch (e) {}
+      store();
       // at most once a minute: the e-reader stays up while the preset is being worked on
       if (link.origin && Date.now() - link.pinged > 60000) { link.pinged = Date.now(); window.parent.postMessage({ bookends: "active" }, link.origin); }
       if (drawQueued) return;
@@ -592,11 +600,11 @@
       group("Save it as a file", null, [h("div", { class: "be-b-actions" }, [
         button("Download the preset file", function () {
           var a = h("a", { href: URL.createObjectURL(new Blob([fileText(m)], { type: "text/plain" })), download: fileName(m) });
-          document.body.appendChild(a); a.click(); a.remove();
+          document.body.appendChild(a); a.click(); a.remove(); count();
           say("Downloaded " + fileName(m) + ".");
         }, link.framed ? "" : "be-b-main"),
         button("Copy it as text", function () {
-          (navigator.clipboard ? navigator.clipboard.writeText(fileText(m)) : Promise.reject()).then(function () { say("Copied."); }, function () { say("Copying is not allowed here. Use the download instead."); });
+          (navigator.clipboard ? navigator.clipboard.writeText(fileText(m)) : Promise.reject()).then(function () { count(); say("Copied."); }, function () { say("Copying is not allowed here. Use the download instead."); });
         })
       ]), how]);
     }
@@ -712,7 +720,24 @@
       if (t && !/…$/.test(t)) sayTimer = setTimeout(function () { status.classList.remove("is-on"); }, Math.max(4000, t.length * 80));
     }
     function done(t) { if (stop === "start") stop = "lines"; build(); changed(); say(t); }
-    function load(preset, t) { m = fromPreset(preset); done(t); }
+    // slug: the gallery preset this is, when it is one
+    function load(preset, t, slug) {
+      m = fromPreset(preset);
+      if (typeof slug === "string" && /^[a-z0-9-]{1,64}$/.test(slug)) m.gallery = slug;
+      done(t);
+    }
+    // A gallery preset that is kept (sent, downloaded or copied, changed or not)
+    // adds one to its install count, as Install in the plugin's gallery does.
+    // Once for each time it is opened; only its slug is sent. text/plain, so the
+    // browser asks no permission first (the Worker's answer to that is an error).
+    function count() {
+      var was = m, slug = m.gallery;
+      if (!slug) return;
+      delete was.gallery; store();
+      fetch(INSTALL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ slug: slug }), keepalive: true, credentials: "omit" })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); })
+        .catch(function () { was.gallery = slug; if (was === m) store(); });
+    }
 
     // The e-reader. Bookends > Preset > Build on a phone or computer… serves a
     // small page that frames this one and passes presets between it and the
@@ -734,7 +759,9 @@
     }
     function send() {
       say("Sending…");
+      var sent = m;
       ask({ bookends: "send", preset: toPreset(m) }).then(function (r) {
+        if (r.ok && sent === m) count();
         say(r.ok ? "Sent. “" + (r.name || "Your preset") + "” is now on your e-reader's page."
           : !link.connected ? "Not sent: your e-reader is not connected. How to connect again is under “Keep it”."
           : (r.error || "Your e-reader did not take it."));
@@ -781,7 +808,7 @@
         if (!/^\d{1,3}(\.\d{1,3}){3}(:\d{2,5})?$/.test(a)) { say("That address doesn't look right. It is four numbers with dots, like 192.168.1.20:8775."); addr.focus(); return; }
         if (!c) { say("Type the code shown on your e-reader too."); code.focus(); return; }
         if (a.indexOf(":") < 0) a += ":8775";
-        var packed = btoa(unescape(encodeURIComponent(JSON.stringify(toPreset(m))))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        var packed = btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign(toPreset(m), { gallery: m.gallery }))))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
         location.href = "http://" + a + "/#" + c + "&p=" + packed;
       });
       devBox.appendChild(steps([
@@ -987,7 +1014,7 @@
         if (!d || typeof d !== "object") return;
         if (d.bookends === "hello") {
           link.on = true; link.origin = e.origin;
-          if (d.preset && typeof d.preset === "object") load(d.preset, "Your preset came with you.");
+          if (d.preset && typeof d.preset === "object") load(d.preset, "Your preset came with you.", d.preset.gallery);
           else drawDevice();
         } else if (d.bookends === "state") {
           var was = link.connected;
@@ -1010,15 +1037,15 @@
     // Links into the builder: ?from=slug opens a gallery preset, ?preset= one
     // made on another page of this site, ?line= adds a line to what is here.
     // What was being worked on can be put back.
-    function arrive(preset, t) {
+    function arrive(preset, t, slug) {
       if (saved) { before = clone(m); back.hidden = false; }
-      load(preset, t);
+      load(preset, t, slug);
     }
     var asked = new URLSearchParams(location.search), from = asked.get("from"), given = asked.get("preset"), line = asked.get("line");
     if (from || given || line) try { history.replaceState(null, "", location.pathname); } catch (e) {}
     if (from && /^[\w-]+$/.test(from)) {
       fetch(RAW + "presets/" + from + ".lua").then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-        .then(function (t) { var p = B.parseLua(t); arrive(p, "Opened “" + (p.name || from) + "” from the gallery."); })
+        .then(function (t) { var p = B.parseLua(t); arrive(p, "Opened “" + (p.name || from) + "” from the gallery.", from); })
         .catch(function () { say("That gallery preset could not be opened."); });
     } else if (given) {
       try { var made = JSON.parse(given); if (!made || typeof made !== "object" || Array.isArray(made)) throw new Error("not a preset"); arrive(made, "Your layout came with you."); }
