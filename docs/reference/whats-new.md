@@ -15,7 +15,7 @@ The full history, with every fix, is on [GitHub Releases](https://github.com/And
 - Presets [fit the screen they're opened on](../presets/index.md#on-a-different-screen), and **Scale spacing…** changes all of a preset's margins and bar sizes at once.
 - New windows throughout: sliders and steppers, a colour picker, one page of settings for a line's bar, and swiping through the preset, token and icon libraries.
 - `%published` gives the year of publication, and `%chap_num_1`, `%chap_count_1` and so on number the chapters at one level of the contents.
-- Long-pressing under the text at the bottom of the page opens the skim dialog, even where nothing is drawn. A long-press gesture you have set for a corner of the screen keeps working there.
+- [Choose what a long-press at the bottom centre does](../settings/gestures.md#tapping-or-long-pressing-the-bottom-centre): open the skim dialog, as before, or toggle Bookends, cycle presets or open the preset library. It works below the text with no progress bar, and a corner with its own long-press gesture keeps it. Bars along the top and sides no longer open the skim dialog.
 - Arrow keys and page-turn buttons work in every window: see [Without a touch screen](../settings/buttons.md).
 - Conditions on pages and time left agree with their tokens when KOReader's stable page numbers are on.
 
