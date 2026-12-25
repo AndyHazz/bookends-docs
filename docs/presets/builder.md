@@ -18,4 +18,6 @@ The picture is drawn by this page with a sample book, so fonts differ a little o
 
 To send a preset straight to your e-reader, see [Build on a phone or computer](phone.md).
 
+If you start from a gallery preset and then send, download or copy it, that preset's install count goes up by one, whether you changed it or not. Only the name of the gallery preset is sent, never your version.
+
 Every token and what it shows is on the [Tokens](../reference/tokens.md) page. To share a finished preset with other readers, see [The preset library](index.md#share-your-own).
