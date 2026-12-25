@@ -13,6 +13,4 @@ Everything the built-in bar shows has a token: see [KOReader's status bar, item 
 
 ## Long-press to skim
 
-KOReader's bar opens the skim dialog when you long-press it. Bookends keeps that working with the bar hidden: long-press under the text at the bottom of the page, or on any progress bar. The setting is **Bookends > Bookends settings > Bottom center tap gesture > Long-press the status bar to skim document**, and it is on by default.
-
-In scroll mode, and in PDFs and comics, the page fills the screen, so only progress bars respond.
+KOReader's bar can open the skim dialog when you long-press it. Bookends does the same with the bar hidden, as long as your layout has a full-width progress bar to long-press. The setting is **Bookends > Bookends settings > Bottom center tap gesture > Long-press progress bars to skim document**, and it is on by default. It's separate from KOReader's own setting, so changing one doesn't change the other.

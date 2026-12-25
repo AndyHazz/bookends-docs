@@ -13,7 +13,7 @@ The Bookends menu separates **global** settings (apply everywhere, never saved w
 | Disable stock status bar | Off | Hides KOReader's built-in status bar. Recommended: see [Replace KOReader's status bar](../get-started/stock-status-bar.md) |
 | Default font | KOReader's status bar font | Base font for all overlays; pick a font family slot for portable presets |
 | Bottom center tap gesture | Pass through | What a tap in the centre of the status bar area does: **Pass through**, **Toggle bookends**, **Cycle starred presets** or **Open preset library** |
-| Long-press the status bar to skim document | On | In the **Bottom center tap gesture** menu. Long-press under the text, or on a progress bar, to open the skim dialog |
+| Long-press progress bars to skim document | On | In the **Bottom center tap gesture** menu. Long-press a full-width progress bar to open the skim dialog |
 | Disable automatic clock/battery refresh | Off | Stops the once-a-minute update of the clock, battery and time-left tokens between page turns |
 | Include current page in pages-left tokens | Off | Affects `%pages_left` and `%chap_pages_left` |
 | Notify on wake when update available | Off | Checks GitHub when you open a book or wake the device, at most once an hour, and tells you if there is a new release |
