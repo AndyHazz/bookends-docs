@@ -20,4 +20,4 @@ KOReader's own bar hides and shows when you tap the bottom centre of the screen.
 
 ## Long-press to skim
 
-Long-press under the text at the bottom of the page, or on any progress bar, to open KOReader's skim dialog. The switch for it is in the same **Bottom center tap gesture** menu. See [Replace KOReader's status bar](../get-started/stock-status-bar.md#long-press-to-skim).
+Long-press under the text at the bottom of the page, or on any progress bar, to open KOReader's skim dialog. If the Gesture manager has a long-press set for a corner of the screen, that corner does your gesture instead. The switch for skimming is in the same **Bottom center tap gesture** menu. See [Replace KOReader's status bar](../get-started/stock-status-bar.md#long-press-to-skim).
