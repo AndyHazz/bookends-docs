@@ -31,7 +31,7 @@ Tokens are placeholders that expand to live values. Type `%` followed by a name,
 | `%chap_count` | Total chapter count | *24* |
 | `%chap_num_1`…`%chap_num_9` | Chapter number counting only the entries at TOC depth N, through the whole book. Blank where no entry at that depth is open, such as on a part's title page. The picker offers 1 and 2 | `%chap_num_1` > *1*, `%chap_num_3` > *3* |
 | `%chap_count_1`…`%chap_count_9` | Number of entries at TOC depth N in the book | `%chap_count_2` > *7* |
-| `%published` | Year of publication: Calibre's, then Bookshelf's (a date you set there, or a catalogue's), then the book file's own | *1844* |
+| `%published` | Year of publication from the book file. A Calibre date takes priority, and so does a date set in Bookshelf if you use it | *1844* |
 | `%filename` | File name (no path/extension) | *The_Three_Musketeers* |
 | `%file_num` | This file's position among the documents in its folder | *5* |
 | `%file_count` | Documents in this file's folder | *10* |
