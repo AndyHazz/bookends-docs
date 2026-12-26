@@ -10,7 +10,7 @@
     var src = (document.currentScript && document.currentScript.src) || "";
     return src.replace(/javascripts\/[^\/]*$/, "");
   })();
-  var STORE = "bookends-builder-1", PAIRED = "bookends-builder-paired";
+  var STORE = "bookends-builder-1", PAIRED = "bookends-builder-paired", OPENED = "bookends-builder-opened";
   var INSTALL = "https://bookends-submit.andy-nmc.workers.dev/install";
   var POS = [["tl", "Top left"], ["tc", "Top centre"], ["tr", "Top right"], ["bl", "Bottom left"], ["bc", "Bottom centre"], ["br", "Bottom right"]];
   var MAX_BARS = 8;
@@ -753,6 +753,25 @@
         setTimeout(function () { if (link.waiting[id]) { delete link.waiting[id]; res({ ok: false, error: "Your e-reader did not answer." }); } }, ms || 15000);
       });
     }
+    // A new pairing starts from the preset the e-reader is showing. Once for
+    // each pairing: a reload, a trip to the gallery or typing a new code keeps
+    // what is being worked on here.
+    function openCurrent() {
+      if (link.opened) return;
+      link.opened = true;
+      var was = JSON.stringify(m);
+      ask({ bookends: "fetch" }).then(function (r) {
+        if (!r.ok || !r.preset || typeof r.preset !== "object") { link.opened = false; return; }
+        opened();
+        if (was !== JSON.stringify(m)) return;   // already being edited
+        arrive(r.preset, "Opened “" + (r.preset.name || "the current preset") + "” from your e-reader.");
+        if (before && JSON.stringify(toPreset(before)) === JSON.stringify(toPreset(m))) { before = null; back.hidden = true; }
+      });
+    }
+    function opened() {
+      link.opened = true;
+      try { sessionStorage.setItem(OPENED, link.session); } catch (e) {}
+    }
     var MENU = "Bookends > Preset > Build on a phone or computer…";
     function steps(items) {
       return h("ol", { class: "be-b-steps" }, items.map(function (it) { return h("li", {}, Array.isArray(it) ? it : [it]); }));
@@ -816,7 +835,7 @@
         "Put this phone or computer on the same Wi-Fi as the e-reader.",
         ["Type the address and code it shows, and this preset goes with you:", form]
       ]));
-      devBox.appendChild(h("p", { class: "be-g-note", text: "This page then opens from your e-reader, with buttons to send. Scanning its QR code works too, but starts from the preset last used that way. Needs Bookends 6 or later." }));
+      devBox.appendChild(h("p", { class: "be-g-note", text: "This page then opens from your e-reader, with buttons to send. Scanning its QR code works too, and starts from the preset your e-reader is using. Needs Bookends 6 or later." }));
     }
     // ---- the page background
     var BG_CHOICES = {
@@ -1014,13 +1033,16 @@
         if (!d || typeof d !== "object") return;
         if (d.bookends === "hello") {
           link.on = true; link.origin = e.origin;
-          if (d.preset && typeof d.preset === "object") load(d.preset, "Your preset came with you.", d.preset.gallery);
+          link.session = String(d.session || "");
+          try { link.opened = sessionStorage.getItem(OPENED) === link.session; } catch (e) {}
+          if (d.preset && typeof d.preset === "object") { opened(); load(d.preset, "Your preset came with you.", d.preset.gallery); }
           else drawDevice();
         } else if (d.bookends === "state") {
           var was = link.connected;
           link.connected = !!d.connected; link.reason = d.reason || null;
           drawDevice();
           if (link.connected && !bg.asked) askBackground(); else drawBackground();
+          if (link.connected) openCurrent();
           if (was !== link.connected) say(link.connected ? "Connected to your e-reader." : "Your e-reader is not connected. How to connect again is under “Keep it”.");
         } else if (d.bookends === "reply" && link.waiting[d.id]) {
           var f = link.waiting[d.id];
