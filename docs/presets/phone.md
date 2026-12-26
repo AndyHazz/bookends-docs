@@ -29,7 +29,8 @@ While you are connected, your e-reader's page follows what you do in the builder
 
 ## Send
 
-- **Send** saves the preset in your e-reader's library and puts it on the page. Change something and send again, and the same preset is updated.
+- **Send** saves your changes to the preset you opened. Change its name first and you get a new preset, with the old one left as it was.
+- A preset you started in the builder, or opened from the gallery, is added to your e-reader's library. Send it again and that one is updated.
 - **Open what is on your e-reader**, under **Keep it**, brings your saved preset back into the builder, to start over.
 - **Page** has your page background. Choose one, or send an image from your phone.
 
