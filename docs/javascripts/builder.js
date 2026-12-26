@@ -279,6 +279,7 @@
     function store() { try { localStorage.setItem(STORE, JSON.stringify(m)); } catch (e) {} }
     function changed() {
       store();
+      mirror();
       // at most once a minute: the e-reader stays up while the preset is being worked on
       if (link.origin && Date.now() - link.pinged > 60000) { link.pinged = Date.now(); window.parent.postMessage({ bookends: "active" }, link.origin); }
       if (drawQueued) return;
@@ -758,15 +759,40 @@
     // what is being worked on here.
     function openCurrent() {
       if (link.opened) return;
-      link.opened = true;
+      link.opened = link.opening = true;
       var was = JSON.stringify(m);
       ask({ bookends: "fetch" }).then(function (r) {
+        link.opening = false;
         if (!r.ok || !r.preset || typeof r.preset !== "object") { link.opened = false; return; }
-        opened();
-        if (was !== JSON.stringify(m)) return;   // already being edited
+        opened(); link.shown = look(fromPreset(r.preset));   // on its page already
+        if (was !== JSON.stringify(m)) { mirror(); return; }   // already being edited
         arrive(r.preset, "Opened “" + (r.preset.name || "the current preset") + "” from your e-reader.");
         if (before && JSON.stringify(toPreset(before)) === JSON.stringify(toPreset(m))) { before = null; back.hidden = true; }
       });
+    }
+    // While connected, the e-reader's page follows this one. Nothing is saved
+    // there until Send. One at a time, half a second after the last change: an
+    // e-ink page takes a while to draw.
+    function look(of) {
+      var p = toPreset(of || m);
+      delete p.name; delete p.author; delete p.description;
+      return JSON.stringify(p);
+    }
+    function mirror() {
+      if (!link.live || !link.connected || link.opening || link.drawing || link.sending) return;
+      clearTimeout(link.timer);
+      link.timer = setTimeout(function () {
+        if (!link.connected || link.drawing || link.sending) return;
+        var now = look();
+        if (now === link.shown) return;
+        link.drawing = true;
+        ask({ bookends: "preview", preset: toPreset(m) }).then(function () {
+          // One it would not take is not sent again until it changes.
+          link.drawing = false;
+          link.shown = link.connected ? now : null;
+          if (look() !== link.shown) mirror();
+        });
+      }, 500);
     }
     function opened() {
       link.opened = true;
@@ -778,8 +804,12 @@
     }
     function send() {
       say("Sending…");
-      var sent = m;
+      var sent = m, now = look();
+      link.sending = true;
       ask({ bookends: "send", preset: toPreset(m) }).then(function (r) {
+        link.sending = false;
+        link.shown = r.ok ? now : null;
+        mirror();
         if (r.ok && sent === m) count();
         say(r.ok ? "Sent. “" + (r.name || "Your preset") + "” is now on your e-reader's page."
           : !link.connected ? "Not sent: your e-reader is not connected. How to connect again is under “Keep it”."
@@ -808,12 +838,12 @@
             if (!sure()) return;
             say("Asking your e-reader…");
             ask({ bookends: "fetch" }).then(function (r) {
-              if (r.ok && r.preset && typeof r.preset === "object") load(r.preset, "Opened “" + (r.preset.name || "the current preset") + "” from your e-reader.");
+              if (r.ok && r.preset && typeof r.preset === "object") { link.shown = look(fromPreset(r.preset)); load(r.preset, "Opened “" + (r.preset.name || "the current preset") + "” from your e-reader."); }
               else say(r.error || "Your e-reader did not answer.");
             });
           }) : null
         ]));
-        if (on) devBox.appendChild(h("p", { class: "be-g-note", text: "Sending saves it in your e-reader's preset library and puts it on the page. Send again under the same name to update it." }));
+        if (on) devBox.appendChild(h("p", { class: "be-g-note", text: (link.live ? "Your changes show on your e-reader as you make them. " : "") + "Send saves the preset in your e-reader's library and puts it on the page. Send again under the same name to update it." + (link.live ? " If you stop without sending, the page goes back to how it was." : "") }));
         return;
       }
       if (link.framed) { devBox.appendChild(h("p", { class: "be-g-note", text: "Looking for your e-reader…" })); return; }
@@ -1034,6 +1064,7 @@
         if (d.bookends === "hello") {
           link.on = true; link.origin = e.origin;
           link.session = String(d.session || "");
+          link.live = !!d.live;
           try { link.opened = sessionStorage.getItem(OPENED) === link.session; } catch (e) {}
           if (d.preset && typeof d.preset === "object") { opened(); load(d.preset, "Your preset came with you.", d.preset.gallery); }
           else drawDevice();
@@ -1042,7 +1073,8 @@
           link.connected = !!d.connected; link.reason = d.reason || null;
           drawDevice();
           if (link.connected && !bg.asked) askBackground(); else drawBackground();
-          if (link.connected) openCurrent();
+          if (!was && link.connected) link.shown = null;
+          if (link.connected) { openCurrent(); mirror(); }
           if (was !== link.connected) say(link.connected ? "Connected to your e-reader." : "Your e-reader is not connected. How to connect again is under “Keep it”.");
         } else if (d.bookends === "reply" && link.waiting[d.id]) {
           var f = link.waiting[d.id];
