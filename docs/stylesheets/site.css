@@ -450,7 +450,8 @@ body:has([data-be-builder]) .md-top { display: none; }
 .md-typeset .be-b-linetop h3 { margin: 0; align-self: center; font-family: var(--be-head); font-weight: 800; font-size: .86rem; }
 .be-b textarea.be-b-text { flex: 1; min-width: 0; min-height: 2.2rem; height: 2.2rem; resize: none; overflow: hidden; overflow-wrap: anywhere; padding: .42rem .6rem; border: 2px solid var(--be-ink); line-height: 1.5;
   font-family: "IBM Plex Mono", "KOReader Symbols", "FreeSans Symbols", "FreeSerif Symbols", ui-monospace, monospace; font-size: .78rem; }
-.be-b-linetop > .be-b-btn { min-height: 2.2rem; }
+.be-b-linetop > .be-b-btn, .be-b-adds > .be-b-btn { min-height: 2.2rem; }
+.be-b-adds { display: flex; gap: .5rem; }
 .be-b-bar1 { display: flex; flex-wrap: wrap; gap: .6rem .7rem; align-items: flex-end; }
 .be-b-bar1 > .be-b-f:nth-child(1) { flex: 0 0 4rem; }
 .be-b-bar1 > .be-b-f:nth-child(2) { flex: 1 1 9rem; }
@@ -536,14 +537,24 @@ body:has([data-be-builder]) .md-top { display: none; }
 .be-b .be-b-connect input.be-b-code { flex: 0 1 5rem; }
 
 /* ---- the token list */
-.be-b-tokens[open] { display: block; width: min(46rem, 94vw); }
+.be-b-tokens[open] { display: flex; flex-direction: column; align-items: stretch; gap: 0; box-sizing: border-box; width: min(46rem, 94vw); }
+.be-b-tokens > * { flex: none; }
 .be-b-tokenhead { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .md-typeset .be-b-tokenhead h2 { border: 0; margin: 0; padding: 0; }
+.be-b-tokens .be-g-sort { margin: 0 -2px 0 0; }
 .be-b-tokens .be-g-search { width: 100%; box-sizing: border-box; margin: .4rem 0 .6rem; }
 .be-b-tokens .be-g-sorts { flex-wrap: wrap; row-gap: 2px; }
+.be-b-tokens > .be-b-tokenlist { flex: 0 1 auto; min-height: 9rem; }
 .be-b-tokenlist { margin-top: .8rem; max-height: 55vh; overflow: auto; border-top: 2px solid var(--be-ink); }
 .be-b-token { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; align-items: baseline; width: 100%; text-align: left; cursor: pointer;
   padding: .45rem .3rem; border: 0; border-bottom: 1px solid var(--be-rule); background: transparent; color: var(--be-ink); font-family: var(--be-ui); font-size: .74rem; }
+.be-b-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); align-content: start; }
+.be-b-icons > p { grid-column: 1 / -1; }
+.be-b-icon { display: grid; justify-items: center; align-content: start; gap: .3rem; min-width: 0; padding: .7rem .3rem .5rem; border: 0; background: transparent; color: var(--be-ink); cursor: pointer; }
+.be-b-icon:hover, .be-b-icon:focus-visible { background: var(--be-panel); }
+.be-b-icon:focus-visible { outline: 3px solid var(--be-ink); outline-offset: -3px; }
+.be-b-glyph { font-family: "KOReader Symbols", "FreeSans Symbols", "FreeSerif Symbols", var(--be-ui); font-size: 1.5rem; line-height: 1.3; }
+.be-b-iconname { max-width: 100%; font-family: var(--be-ui); font-size: .6rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .be-b-token:hover, .be-b-token:focus-visible { background: var(--be-panel); }
 .md-typeset .be-b-token code { background: transparent; padding: 0; overflow-wrap: anywhere; }
 .be-b-live { color: var(--be-mid); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -568,6 +579,11 @@ body:has([data-be-builder]) .md-top { display: none; }
   .be-b-even, .be-b-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .be-b-sec > .be-b-two:has(input[type="text"]), .be-b-ways { grid-template-columns: minmax(0, 1fr); }
   .be-b-stop { font-size: .76rem; }
+  .be-b-linetop:has(> .be-b-adds) { flex-wrap: wrap; }
+  .be-b textarea.be-b-text { flex-basis: 100%; }
+  .be-b-adds { flex: 1; }
+  .be-b-adds > .be-b-btn { flex: 1; }
+  .be-b-icons { grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); }
   .be-b-posbtn { padding: .4rem .45rem; }
   .be-b-posout { font-size: .66rem; }
   .be-b-bar1 > .be-b-f:nth-child(2) { flex-basis: 12rem; }
