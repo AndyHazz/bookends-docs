@@ -872,7 +872,7 @@
       say("Sending…");
       var sent = m, now = look(), name = m.name.trim();
       link.sending = true;
-      ask({ bookends: "send", preset: Object.assign(toPreset(m), { replaces: m.of }) }).then(function (r) {
+      ask({ bookends: "send", preset: Object.assign(toPreset(m), { replaces: m.of }) }, 75000).then(function (r) {
         link.sending = false;
         link.shown = r.ok ? now : null;
         mirror();
@@ -885,9 +885,18 @@
             store();
           }
         }
-        say(r.ok ? "Sent. “" + (r.name || "Your preset") + "” is now on your e-reader's page."
-          : !link.connected ? "Not sent: your e-reader is not connected. How to connect again is under “Keep it”."
-          : (r.error || "Your e-reader did not take it."));
+        var failed = !link.connected ? "Not sent: your e-reader is not connected. How to connect again is under “Keep it”." : (r.error || "Your e-reader did not take it.");
+        if (!r.ok) { say(failed); return; }
+        var good = "Sent. “" + (r.name || "Your preset") + "” is now on your e-reader's page.";
+        if (!bgUnsent()) { say(good); return; }
+        link.sending = true;
+        return bgPass("bg-send").then(function (b) {
+          link.sending = false;
+          if (b.ok) { bg.saved = bg.shown = b.look; bg.up = null; }
+          say(b.ok ? "Sent. “" + (r.name || "Your preset") + "” and the page background are saved on your e-reader." : good + " The background was not saved: " + (b.error || "your e-reader did not answer") + ".");
+          if (b.ok && bg.image && bg.picOf !== bg.image) { bg.picOf = bg.image; askPicture(); }
+          mirror(); mirrorBg();
+        });
       });
     }
     function drawDevice() {
@@ -912,7 +921,7 @@
             if (!sure()) return;
             say("Asking your e-reader…");
             ask({ bookends: "fetch" }).then(function (r) {
-              if (r.ok && r.preset && typeof r.preset === "object") { link.shown = look(fromPreset(r.preset)); load(r.preset, "Opened “" + (r.preset.name || "the current preset") + "” from your e-reader.", null, r.preset.name); }
+              if (r.ok && r.preset && typeof r.preset === "object") { link.shown = look(fromPreset(r.preset)); load(r.preset, "Opened “" + (r.preset.name || "the current preset") + "” from your e-reader.", null, r.preset.name); askBackground(); }
               else say(r.error || "Your e-reader did not answer.");
             });
           }) : null
@@ -948,6 +957,58 @@
       page_bg_edge: [["soft", "Soft"], ["hard", "Hard"]],
       page_bg_night: [["invert", "Invert"], ["keep", "Leave as it is"]]
     };
+    // The background follows live as the preset does, and Send saves both. A
+    // Bookends from before that (6.0.0) gets it on Send only.
+    function bgLook() { return JSON.stringify([bg.s, bg.file ? "::new" : bg.image, !!bg.none]); }
+    function bgUnsent() { return !!bg.available && bgLook() !== bg.saved; }
+    // kind: "bg-try" draws it, "bg-send" saves it. The answer's look is what the
+    // e-reader now has, whatever has been changed here since.
+    function bgPass(kind) {
+      var settings = Object.assign({}, bg.s), f = bg.file, none = !!bg.none;
+      var was = bgLook();
+      if (f) { /* the e-reader names it */ }
+      else if (bg.image) settings.image = bg.image;
+      else if (bg.none || !bg.elsewhere) settings.none = true;
+      return (f ? f.arrayBuffer() : Promise.resolve(null)).then(function (bytes) {
+        return ask({ bookends: kind, settings: settings, file: bytes ? { name: f.name, bytes: bytes } : null }, 75000);
+      }).then(function (r) {
+        r.look = JSON.stringify([JSON.parse(was)[0], f ? (r.ok && r.name) || "::new" : settings.image || "", none]);
+        if (r.ok && f) {
+          bg.up = { name: r.name, file: f };
+          if (bg.file === f && r.name) {
+            bg.image = r.name; bg.file = null; bg.elsewhere = null;
+            if (bg.images.indexOf(r.name) < 0) { bg.images.push(r.name); bg.images.sort(); }
+            drawBackground();
+          }
+        }
+        return r;
+      });
+    }
+    function askPicture() {
+      if (link.bgLive) ask({ bookends: "bg-image" }, 75000).then(function (i) { if (i.ok && i.bytes) setPicture(new Blob([i.bytes], { type: i.type || "image/png" })); });
+      else askBackground();
+    }
+    function mirrorBg() {
+      if (!link.bgLive || !link.connected || !bg.available || bg.drawing || link.sending) return;
+      clearTimeout(bg.timer);
+      bg.timer = setTimeout(function () {
+        if (!link.connected || bg.drawing || link.sending || bgLook() === bg.shown) return;
+        var file = bg.file, want = bg.image;
+        bg.drawing = true;
+        if (file) say("Sending the image…");
+        bgPass("bg-try").then(function (r) {
+          bg.drawing = false;
+          bg.shown = link.connected ? r.look : null;
+          if (!r.ok && link.connected) say(r.error || "Your e-reader did not take that background.");
+          else if (file) say("“" + file.name + "” is on the page. Send keeps it.");
+          // One of the e-reader's own images: now that it is in use, show it here too.
+          if (r.ok && want && !file && bg.picOf !== want) ask({ bookends: "bg-image" }, 75000).then(function (i) {
+            if (i.ok && i.bytes && bg.image === want) { bg.picOf = want; setPicture(new Blob([i.bytes], { type: i.type || "image/png" })); }
+          });
+          if (bgLook() !== bg.shown) mirrorBg();
+        });
+      }, 500);
+    }
     function setPicture(blob) {
       bg.pic = null; bg.key = "";
       if (!blob) { draw(); return; }
@@ -1037,7 +1098,8 @@
         if (r.settings && typeof r.settings === "object") Object.keys(bg.s).forEach(function (k) { if (r.settings[k] != null) bg.s[k] = r.settings[k]; });
         bg.image = typeof r.image === "string" && !r.elsewhere ? r.image : "";
         bg.elsewhere = r.elsewhere ? r.image : null;
-        bg.file = null;
+        bg.file = null; bg.none = false; bg.picOf = bg.image;
+        bg.saved = bg.shown = bgLook();
         drawBackground();
         setPicture(r.bytes ? new Blob([r.bytes], { type: r.type || "image/png" }) : null);
       });
@@ -1053,7 +1115,7 @@
           : "A paper texture or a border behind the text of the page. It is a setting on your e-reader, not part of the preset, so it is chosen with the e-reader connected. How to connect is under “Keep it”." }));
         return;
       }
-      function redo() { draw(); }
+      function redo() { draw(); mirrorBg(); }
       function pick(key, label, hint, off) {
         var sel = h("select", { disabled: !!off });
         BG_CHOICES[key].forEach(function (o) { sel.appendChild(h("option", { value: o[0], text: o[1], selected: bg.s[key] === o[0] })); });
@@ -1077,19 +1139,22 @@
         bg.file = null; bg.none = v === "";
         if (v === "::keep") { bg.image = ""; askBackground(); return; }
         bg.image = v;
+        bg.picOf = "";
         setPicture(null);
         drawBackground();
-        if (v) say("“" + v.replace(/\.[^.]+$/, "") + "” is on your e-reader. It shows here once it is the one in use: put it on your e-reader to see it.");
+        mirrorBg();
+        if (v && !link.bgLive) say("“" + v.replace(/\.[^.]+$/, "") + "” is on your e-reader. It shows here once it is the one in use: press Send to see it on the page.");
       });
       var file = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif,image/bmp", hidden: true });
       file.addEventListener("change", function () {
         var f = file.files && file.files[0];
         if (!f) return;
         if (f.size > bg.max) { say("That image is too big: " + Math.round(f.size / 1048576) + " MB. Your e-reader takes up to " + Math.round(bg.max / 1048576) + " MB."); return; }
-        bg.file = f; bg.none = false;
+        bg.file = f; bg.none = false; bg.picOf = "";
         setPicture(f);
         drawBackground();
-        say("“" + f.name + "” is shown here. Put it on your e-reader to use it.");
+        mirrorBg();
+        if (!link.bgLive) say("“" + f.name + "” is shown here. Send puts it on your e-reader.");
       });
       bgBox.appendChild(h("div", { class: "be-b-row be-b-imgrow" }, [field("Image", which), file, button("Upload an image…", function () { file.click(); })]));
       var has = !!(bg.file || bg.image || cur === "::keep");
@@ -1105,28 +1170,7 @@
         pick("page_bg_area", "Applied to"),
         pick("page_bg_edge", "Edge", null, bg.s.page_bg_area !== "text")
       ]));
-      bgBox.appendChild(h("div", { class: "be-b-actions" }, [
-        button("Put it on your e-reader", function () {
-          var settings = Object.assign({}, bg.s);
-          if (bg.file) { /* the e-reader names it */ }
-          else if (bg.image) settings.image = bg.image;
-          else if (bg.none || !bg.elsewhere) settings.none = true;
-          say(bg.file ? "Sending the image…" : "Sending…");
-          var go = bg.file ? bg.file.arrayBuffer() : Promise.resolve(null);
-          go.then(function (bytes) {
-            return ask({ bookends: "bg-send", settings: settings, file: bytes ? { name: bg.file.name, bytes: bytes } : null }, 75000);
-          }).then(function (r) {
-            if (!r.ok) { say(!link.connected ? "Not sent: your e-reader is not connected. How to connect again is under “Keep it”." : (r.error || "Your e-reader did not take it.")); return; }
-            if (r.name) {
-              bg.image = r.name; bg.file = null; bg.elsewhere = null;
-              if (bg.images.indexOf(r.name) < 0) { bg.images.push(r.name); bg.images.sort(); }
-              drawBackground();
-            }
-            say(settings.none ? "Your e-reader's page has no background now." : "The page background is on your e-reader.");
-          });
-        }, "be-b-main")
-      ]));
-      bgBox.appendChild(h("p", { class: "be-g-note", text: "The preview is in greys, as an e-ink screen shows it, and by day. For reflowable books (EPUB and the like), not PDF or comics. An uploaded image is kept in your e-reader's backgrounds folder." }));
+      bgBox.appendChild(h("p", { class: "be-g-note", text: "A setting of your e-reader, not part of the preset. Send saves it as well. The preview is in greys, as an e-ink screen shows it, and by day. For reflowable books (EPUB and the like), not PDF or comics. An uploaded image is kept in your e-reader's backgrounds folder." }));
     }
 
     if (link.framed) {
@@ -1138,7 +1182,7 @@
         if (d.bookends === "hello") {
           link.on = true; link.origin = e.origin;
           link.session = String(d.session || "");
-          link.live = !!d.live;
+          link.live = !!d.live; link.bgLive = !!d.bgLive;
           try { link.opened = sessionStorage.getItem(OPENED) === link.session; } catch (e) {}
           if (d.preset && typeof d.preset === "object") { opened(); load(d.preset, "Your preset came with you.", d.preset.gallery); }
           else drawDevice();
@@ -1147,7 +1191,15 @@
           link.connected = !!d.connected; link.reason = d.reason || null;
           drawDevice();
           if (link.connected && !bg.asked) askBackground(); else drawBackground();
-          if (!was && link.connected) link.shown = null;
+          if (!was && link.connected) {
+            link.shown = null;
+            // A fresh pairing shows what is saved, and no longer has an image that was not sent.
+            if (bg.asked && bgUnsent()) {
+              bg.shown = null;
+              if (bg.up && bg.up.name === bg.image) { bg.file = bg.up.file; bg.image = ""; }
+              mirrorBg();
+            }
+          }
           if (link.connected) { openCurrent(); mirror(); }
           if (was !== link.connected) say(link.connected ? "Connected to your e-reader." : "Your e-reader is not connected. How to connect again is under “Keep it”.");
         } else if (d.bookends === "reply" && link.waiting[d.id]) {
