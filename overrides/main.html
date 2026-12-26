@@ -22,3 +22,22 @@
   <meta name="twitter:image" content="{{ image }}">
   <link rel="alternate icon" type="image/png" href="{{ 'assets/favicon.png' | url }}">
 {% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {% if config.extra.cf_analytics_token %}
+  {#- Cloudflare Web Analytics: page views, no cookies. Its beacon follows
+      Material's in-page navigation, so it is added once. Not in a frame: an
+      e-reader's own page frames the builder, and its address on the home
+      network would be sent as the referrer. Not on a local preview either. -#}
+  <script>
+    if (!window.beCounted && window.parent === window && location.hostname === new URL("{{ config.site_url }}").hostname) {
+      window.beCounted = true;
+      var beacon = document.createElement("script");
+      beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
+      beacon.dataset.cfBeacon = '{"token": "{{ config.extra.cf_analytics_token }}", "spa": true}';
+      document.body.appendChild(beacon);
+    }
+  </script>
+  {% endif %}
+{% endblock %}
