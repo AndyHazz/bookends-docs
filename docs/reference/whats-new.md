@@ -22,7 +22,7 @@ The full history, with every fix, is on [GitHub Releases](https://github.com/And
 - `%published` gives the year of publication, and `%chap_num_1`, `%chap_count_1` and so on number the chapters at one level of the contents.
 - [Choose what a long-press at the bottom centre does](../settings/gestures.md#tapping-or-long-pressing-the-bottom-centre): open the skim dialog, as before, or toggle Bookends, cycle presets or open the preset library. It works below the text with no progress bar, and a corner with its own long-press gesture keeps it. Bars along the top and sides no longer open the skim dialog.
 - Arrow keys and page-turn buttons work in every window: see [Without a touch screen](../settings/buttons.md).
-- Conditions on pages and time left agree with their tokens when KOReader's stable page numbers are on.
+- With KOReader's stable page numbers on, conditions now use the same numbers as the page: `[if:page_num<10]`, `page_count`, `pages_left` and time left ones such as `[if:chap_time_left_h>0]`.
 
 ## 5.31.0
 
