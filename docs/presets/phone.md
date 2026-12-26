@@ -23,10 +23,14 @@ The builder opens with the preset and [page background](../settings/backgrounds.
 
 Your phone needs the internet to load it, but your e-reader doesn't.
 
+## See it as you go
+
+While you are connected, your e-reader's page follows what you do in the builder, a moment after each change. Nothing is saved until you press **Send**: stop without sending, and the page goes back to how it was.
+
 ## Send
 
 - **Send** saves the preset in your e-reader's library and puts it on the page. Change something and send again, and the same preset is updated.
-- **Open what is on your e-reader**, under **Keep it**, brings the preset you are using into the builder again, for example after a change on the e-reader.
+- **Open what is on your e-reader**, under **Keep it**, brings your saved preset back into the builder, to start over.
 - **Page** has your page background. Choose one, or send an image from your phone.
 
 Already started in the builder? Under **Keep it**, type the address and code your e-reader shows, and your preset goes with you.
