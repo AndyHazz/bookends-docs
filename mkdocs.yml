@@ -119,6 +119,9 @@ nav:
 
 extra:
   generator: false
+  # Cloudflare Web Analytics: the site andyhazz.github.io, shared with bookshelf-docs.
+  # Its pages are told apart by path (/bookends-docs/).
+  cf_analytics_token: 1cdd96c8a0344a34a8ce311e96048461
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/AndyHazz/bookends.koplugin
