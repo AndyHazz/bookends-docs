@@ -10,7 +10,7 @@ The full history, with every fix, is on [GitHub Releases](https://github.com/And
 ## 6.0.0
 
 - [Page backgrounds](../settings/backgrounds.md): an image behind the text, with eight to start you off and a dark version of each for night mode.
-- [Build on a phone or computer](../presets/phone.md): lay out a preset in your browser and send it to your e-reader over Wi-Fi.
+- [Build on a phone or computer](../presets/phone.md): edit the preset you're using in your browser, and see each change on your e-reader as you make it.
 - [Auto-hide](../settings/auto-hide.md): Bookends clears itself off the page after a few seconds, and comes back on a page turn, a tap or only a gesture.
 - Presets [fit the screen they're opened on](../presets/index.md#on-a-different-screen), and **Scale spacing…** changes all of a preset's margins and bar sizes at once.
 - New windows throughout: sliders and steppers, a colour picker, one page of settings for a line's bar, and swiping through the preset, token and icon libraries.
