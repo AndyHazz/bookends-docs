@@ -458,8 +458,72 @@
       if (!tokens) fetch(BASE + "assets/tokens.json").then(function (r) { return r.json(); }).then(function (d) { tokens = d; drawChips(); fill(); })
         .catch(function () { rows.textContent = "The token list could not be loaded. The full list is on the Tokens page."; });
     }
+    // ---- icon picker: the plugin's Icons library, group for group. A search
+    // looks through every icon, as it does there.
+    var icons = null;
+    function openIcons(input, ln) {
+      tokenTarget = { input: input, ln: ln };
+      var q = h("input", { type: "search", class: "be-g-search", placeholder: "Search: book, clock, arrow…", "aria-label": "Search icons" });
+      var chips = h("div", { class: "be-g-sorts", role: "group", "aria-label": "Kind of icon" });
+      var grid = h("div", { class: "be-b-tokenlist be-b-icons" });
+      var chip = "reading", found = [], shown = 0;
+      // A few hundred at a time: all of them at once is slow on a phone.
+      function more() {
+        found.slice(shown, shown + 240).forEach(function (it) {
+          grid.appendChild(h("button", { type: "button", class: "be-b-icon", tabindex: grid.children.length ? -1 : 0, title: it[2] ? it[1] + ", " + it[2] : it[1], "aria-label": it[1], onclick: function () { insert(it[2] || it[0]); } },
+            [h("span", { class: "be-b-glyph", "aria-hidden": "true", text: it[0] }), h("span", { class: "be-b-iconname", text: it[1] })]));
+        });
+        shown = Math.min(found.length, shown + 240);
+      }
+      function fill() {
+        grid.textContent = ""; grid.scrollTop = 0; shown = 0;
+        if (!icons) { grid.appendChild(h("p", { text: "Loading the icons…" })); return; }
+        var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), seen = {};
+        if (words.length) {
+          // hand-named ones (arrows, blocks) are only in their own groups
+          found = [].concat.apply([], icons.groups.map(function (g) { return g.items; })).filter(function (it) {
+            var name = it[1].toLowerCase(), key = it[2] || it[0];
+            if (seen[key] || !words.every(function (w) { return name.indexOf(w) >= 0; })) return false;
+            return (seen[key] = true);
+          });
+        } else found = icons.groups.filter(function (g) { return g.key === chip; })[0].items;
+        if (!found.length) { grid.appendChild(h("p", { text: "No icon matches. Try a shorter word." })); return; }
+        more();
+      }
+      function drawChips() {
+        chips.textContent = "";
+        (icons ? icons.groups : []).forEach(function (g) {
+          chips.appendChild(h("button", { type: "button", class: "be-g-sort", text: g.label, "aria-pressed": g.key === chip && !q.value.trim() ? "true" : "false",
+            onclick: function () { chip = g.key; q.value = ""; drawChips(); fill(); } }));
+        });
+      }
+      q.addEventListener("input", function () { drawChips(); fill(); });
+      grid.addEventListener("scroll", function () { if (shown < found.length && grid.scrollTop + grid.clientHeight > grid.scrollHeight - 400) more(); });
+      // One stop for Tab, then the arrow keys.
+      grid.addEventListener("keydown", function (e) {
+        var all = grid.children, i = [].indexOf.call(all, document.activeElement);
+        if (i < 0) return;
+        var across = 1; while (across < all.length && all[across].offsetTop === all[0].offsetTop) across++;
+        var step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: across, ArrowUp: -across }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        if (i + step >= all.length && shown < found.length) more();
+        var to = all[i + step];
+        if (to) { all[i].tabIndex = -1; to.tabIndex = 0; to.focus(); }
+      });
+      dlg.textContent = "";
+      dlg.appendChild(h("div", { class: "be-b-tokenhead" }, [h("h2", { text: "Add an icon" }), button("Close", function () { dlg.close(); })]));
+      dlg.appendChild(h("p", { class: "be-g-note", text: "Dynamic icons change with your e-reader, like the battery. For an SVG icon of your own, type [icon=name]." }));
+      dlg.appendChild(q); dlg.appendChild(chips); dlg.appendChild(grid);
+      drawChips(); fill();
+      dlg.showModal(); if (!narrow.matches) q.focus();
+      if (!icons) fetch(BASE + "assets/icons.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { icons = d; drawChips(); fill(); })
+        .catch(function () { grid.textContent = "The icons could not be loaded."; });
+    }
     function insert(text) {
       var i = tokenTarget.input, a = i.selectionStart == null ? i.value.length : i.selectionStart, b = i.selectionEnd == null ? a : i.selectionEnd;
+      // %batt_icon put in front of "B" would be read as %batt_iconB
+      if (/%\w+$/.test(text) && /^\w/.test(i.value.slice(b))) text += " ";
       i.value = i.value.slice(0, a) + text + i.value.slice(b);
       tokenTarget.ln.text = i.value;
       dlg.close(); i.focus(); i.setSelectionRange(a + text.length, a + text.length);
@@ -660,7 +724,7 @@
         ])
       ]);
       return h("div", { class: "be-b-line" }, [
-        h("div", { class: "be-b-linetop" }, [input, button("Token…", function () { openTokens(input, ln); })]),
+        h("div", { class: "be-b-linetop" }, [input, h("span", { class: "be-b-adds" }, [button("Token…", function () { openTokens(input, ln); }), button("Icon…", function () { openIcons(input, ln); })])]),
         h("div", { class: "be-b-bar1" }, [
           field("Size", num(function () { return f.line_font_size; }, function (v) { f.line_font_size = v; }, { placeholder: m.defaults.font_size, min: 4, max: 60 })),
           field("Font", select(FACES, function () { return f.line_font_face; }, function (v) { f.line_font_face = v; })),
