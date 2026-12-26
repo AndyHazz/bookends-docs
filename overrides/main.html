@@ -4,10 +4,11 @@
   {% if config.extra.repo_facts %}
   <script>
     // the GitHub badge's numbers, fetched at build time (hooks/repo_facts.py),
-    // put where Material looks before asking GitHub from this browser
+    // put where Material looks before asking GitHub from this browser. Every
+    // time: a tab left open across a release would keep the old version.
     try {
       var k = new URL("{{ base_url }}", location).pathname + ".__source";
-      if (!sessionStorage.getItem(k)) sessionStorage.setItem(k, {{ config.extra.repo_facts | tojson | tojson }});
+      sessionStorage.setItem(k, {{ config.extra.repo_facts | tojson | tojson }});
     } catch (e) {}
   </script>
   {% endif %}
