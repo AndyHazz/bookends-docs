@@ -722,8 +722,10 @@
     }
     function done(t) { if (stop === "start") stop = "lines"; build(); changed(); say(t); }
     // slug: the gallery preset this is, when it is one
-    function load(preset, t, slug) {
+    // of: the e-reader's own preset this is, which Send then updates
+    function load(preset, t, slug, of) {
       m = fromPreset(preset);
+      if (typeof of === "string" && of) m.of = of;
       if (typeof slug === "string" && /^[a-z0-9-]{1,64}$/.test(slug)) m.gallery = slug;
       done(t);
     }
@@ -766,7 +768,7 @@
         if (!r.ok || !r.preset || typeof r.preset !== "object") { link.opened = false; return; }
         opened(); link.shown = look(fromPreset(r.preset));   // on its page already
         if (was !== JSON.stringify(m)) { mirror(); return; }   // already being edited
-        arrive(r.preset, "Opened “" + (r.preset.name || "the current preset") + "” from your e-reader.");
+        arrive(r.preset, "Opened “" + (r.preset.name || "the current preset") + "” from your e-reader.", null, r.preset.name);
         if (before && JSON.stringify(toPreset(before)) === JSON.stringify(toPreset(m))) { before = null; back.hidden = true; }
       });
     }
@@ -804,13 +806,21 @@
     }
     function send() {
       say("Sending…");
-      var sent = m, now = look();
+      var sent = m, now = look(), name = m.name.trim();
       link.sending = true;
-      ask({ bookends: "send", preset: toPreset(m) }).then(function (r) {
+      ask({ bookends: "send", preset: Object.assign(toPreset(m), { replaces: m.of }) }).then(function (r) {
         link.sending = false;
         link.shown = r.ok ? now : null;
         mirror();
-        if (r.ok && sent === m) count();
+        if (r.ok && sent === m) {
+          count();
+          // From now on this is that preset, under the name it was given there.
+          if (typeof r.name === "string" && r.name) {
+            m.of = r.name;
+            if (m.name.trim() === name && name !== r.name) { m.name = r.name; build(); draw(); }
+            store();
+          }
+        }
         say(r.ok ? "Sent. “" + (r.name || "Your preset") + "” is now on your e-reader's page."
           : !link.connected ? "Not sent: your e-reader is not connected. How to connect again is under “Keep it”."
           : (r.error || "Your e-reader did not take it."));
@@ -838,12 +848,12 @@
             if (!sure()) return;
             say("Asking your e-reader…");
             ask({ bookends: "fetch" }).then(function (r) {
-              if (r.ok && r.preset && typeof r.preset === "object") { link.shown = look(fromPreset(r.preset)); load(r.preset, "Opened “" + (r.preset.name || "the current preset") + "” from your e-reader."); }
+              if (r.ok && r.preset && typeof r.preset === "object") { link.shown = look(fromPreset(r.preset)); load(r.preset, "Opened “" + (r.preset.name || "the current preset") + "” from your e-reader.", null, r.preset.name); }
               else say(r.error || "Your e-reader did not answer.");
             });
           }) : null
         ]));
-        if (on) devBox.appendChild(h("p", { class: "be-g-note", text: (link.live ? "Your changes show on your e-reader as you make them. " : "") + "Send saves the preset in your e-reader's library and puts it on the page. Send again under the same name to update it." + (link.live ? " If you stop without sending, the page goes back to how it was." : "") }));
+        if (on) devBox.appendChild(h("p", { class: "be-g-note", text: "Your changes show on your e-reader as you make them. " + "Send saves them: a preset opened from your e-reader is updated, and a new one goes in its library. To keep both, change the name first." + " If you stop without sending, the page goes back to how it was." }));
         return;
       }
       if (link.framed) { devBox.appendChild(h("p", { class: "be-g-note", text: "Looking for your e-reader…" })); return; }
@@ -1091,9 +1101,9 @@
     // Links into the builder: ?from=slug opens a gallery preset, ?preset= one
     // made on another page of this site, ?line= adds a line to what is here.
     // What was being worked on can be put back.
-    function arrive(preset, t, slug) {
+    function arrive(preset, t, slug, of) {
       if (saved) { before = clone(m); back.hidden = false; }
-      load(preset, t, slug);
+      load(preset, t, slug, of);
     }
     var asked = new URLSearchParams(location.search), from = asked.get("from"), given = asked.get("preset"), line = asked.get("line");
     if (from || given || line) try { history.replaceState(null, "", location.pathname); } catch (e) {}
