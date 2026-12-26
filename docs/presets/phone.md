@@ -19,13 +19,15 @@ Lay out a preset in the [builder](builder.md) on a bigger or quicker screen, and
 2. On the e-reader, open a book and go to **Bookends > Preset > Build on a phone or computer…**
 3. Scan the QR code, or type the address into a browser and then the 4-digit code.
 
-The builder opens. Your phone needs the internet to load it, but your e-reader doesn't.
+The builder opens with the preset and [page background](../settings/backgrounds.md) you are using now. If you had something else in the builder on that phone, **Go back to what I had** brings it back.
+
+Your phone needs the internet to load it, but your e-reader doesn't.
 
 ## Send
 
 - **Send** saves the preset in your e-reader's library and puts it on the page. Change something and send again, and the same preset is updated.
-- **Open what is on your e-reader**, under **Keep it**, brings the preset you are using now into the builder.
-- **Page** has your [page background](../settings/backgrounds.md) too. Choose one, or send an image from your phone.
+- **Open what is on your e-reader**, under **Keep it**, brings the preset you are using into the builder again, for example after a change on the e-reader.
+- **Page** has your page background. Choose one, or send an image from your phone.
 
 Already started in the builder? Under **Keep it**, type the address and code your e-reader shows, and your preset goes with you.
 
