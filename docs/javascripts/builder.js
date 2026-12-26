@@ -868,7 +868,27 @@
     function steps(items) {
       return h("ol", { class: "be-b-steps" }, items.map(function (it) { return h("li", {}, Array.isArray(it) ? it : [it]); }));
     }
+    // Nothing goes to the e-reader without a name: it would be one of many
+    // "Phone preset"s there, and later in the gallery.
+    function askName(then) {
+      var name = h("input", { type: "text", placeholder: "Name", maxLength: 60, autocomplete: "off", "aria-label": "Name", enterKeyHint: "send" });
+      var hint = h("p", { class: "be-g-note", text: "It is listed under this name on your e-reader, and in the gallery if you share it." });
+      dlg.textContent = "";
+      dlg.appendChild(h("form", { class: "be-b-naming" }, [
+        h("div", { class: "be-b-tokenhead" }, [h("h2", { text: "Name your preset" }), button("Cancel", function () { dlg.close(); })]),
+        hint,
+        h("div", { class: "be-b-namerow" }, [name, h("button", { type: "submit", class: "be-b-btn be-b-main", text: "Send" })])
+      ]));
+      dlg.querySelector("form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!name.value.trim()) { name.focus(); return; }
+        m.name = name.value.trim();
+        dlg.close(); build(); changed(); then();
+      });
+      dlg.showModal(); name.focus();
+    }
     function send() {
+      if (!m.name.trim()) { askName(send); return; }
       say("Sending…");
       var sent = m, now = look(), name = m.name.trim();
       link.sending = true;

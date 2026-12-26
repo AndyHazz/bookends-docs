@@ -548,6 +548,8 @@ body:has([data-be-builder]) .md-top { display: none; }
 .be-b-tokenlist { margin-top: .8rem; max-height: 55vh; overflow: auto; border-top: 2px solid var(--be-ink); }
 .be-b-token { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; align-items: baseline; width: 100%; text-align: left; cursor: pointer;
   padding: .45rem .3rem; border: 0; border-bottom: 1px solid var(--be-rule); background: transparent; color: var(--be-ink); font-family: var(--be-ui); font-size: .74rem; }
+.be-b-namerow { display: flex; gap: .5rem; margin-top: 1rem; }
+.be-b-namerow input { flex: 1; min-width: 0; font-family: var(--be-ui); font-size: 1rem; padding: .42rem .6rem; border: 2px solid var(--be-ink); border-radius: 0; background: var(--be-page); color: var(--be-ink); }
 .be-b-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); align-content: start; }
 .be-b-icons > p { grid-column: 1 / -1; }
 .be-b-icon { display: grid; justify-items: center; align-content: start; gap: .3rem; min-width: 0; padding: .7rem .3rem .5rem; border: 0; background: transparent; color: var(--be-ink); cursor: pointer; }
