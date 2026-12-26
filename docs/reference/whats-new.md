@@ -3,9 +3,14 @@ description: What changed in recent versions of Bookends.
 ---
 # What's new
 
-These pages describe Bookends 6.0.0.
+These pages describe Bookends 6.0.1.
 
 The full history, with every fix, is on [GitHub Releases](https://github.com/AndyHazz/bookends.koplugin/releases).
+
+## 6.0.1
+
+- [Page background](../settings/backgrounds.md) changes made in the [phone or computer builder](../presets/phone.md) show on your e-reader as you make them, and **Send** saves them with the preset.
+- If pairing times out, the page no longer keeps showing changes you hadn't sent.
 
 ## 6.0.0
 
