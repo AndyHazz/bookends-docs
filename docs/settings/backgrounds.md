@@ -36,6 +36,12 @@ The **i** in the picker shows your screen's size in pixels. An image of that siz
 - **Fill and crop**: fills the screen and trims what doesn't fit
 - **Tile**: repeats the image at its own size
 
+## Image quality
+
+On a colour screen the image can look pale or grainy. Set **Image quality** to **High** for stronger colours and smoother shades. Page turns take a little longer: about a quarter of a second on a Kobo Libra Colour. **Fast** is the default.
+
+You only see this setting if your screen can make use of it, so it's missing on many black and white e-readers.
+
 ## At night
 
 To use another image in night mode, put one beside the first with `.dark` before the extension: `paper.png` by day and `paper.dark.png` at night. The images that come with Bookends each have one.
