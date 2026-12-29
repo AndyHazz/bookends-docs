@@ -3,9 +3,16 @@ description: What changed in recent versions of Bookends.
 ---
 # What's new
 
-These pages describe Bookends 6.0.1.
+These pages describe Bookends 6.1.0.
 
 The full history, with every fix, is on [GitHub Releases](https://github.com/AndyHazz/bookends.koplugin/releases).
+
+## 6.1.0
+
+- [Page background](../settings/backgrounds.md) images no longer flash on every page turn: only what changes on the page is redrawn. KOReader's own full refreshes still happen as often as you've set them.
+- [An image for one book](../settings/backgrounds.md#an-image-for-one-book), or no image, while the others keep theirs.
+- [Image quality](../settings/backgrounds.md#image-quality): **High** gives cleaner images, mainly on colour screens, with slower page turns.
+- [KOReader's page numbers in the margin](../settings/backgrounds.md#koreaders-page-numbers-in-the-margin) let the image show through.
 
 ## 6.0.1
 

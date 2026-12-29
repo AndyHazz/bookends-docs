@@ -11,7 +11,7 @@ The Bookends menu separates **global** settings (apply everywhere, never saved w
 |---------|---------|-------------|
 | Enable bookends | Off | Master on/off |
 | Auto-hide overlay after inactivity | Never | Hides Bookends after 1 second to 5 minutes without input, and sets what shows it again: see [Hide Bookends while you read](../settings/auto-hide.md) |
-| Page background | None | An image behind the text of the page: see [Page backgrounds](../settings/backgrounds.md) |
+| Page background | None | An image behind the text of the page, for all books or only the open one: see [Page backgrounds](../settings/backgrounds.md) |
 | Disable stock status bar | Off | Hides KOReader's built-in status bar. Recommended: see [Replace KOReader's status bar](../get-started/stock-status-bar.md) |
 | Default font | KOReader's status bar font | Base font for all overlays; pick a font family slot for portable presets |
 | Bottom center tap gesture | Pass through | What a tap at the bottom centre of the screen does: **Pass through**, **Toggle bookends**, **Cycle starred presets** or **Open preset library** |
