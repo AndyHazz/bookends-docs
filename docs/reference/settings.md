@@ -18,6 +18,7 @@ The Bookends menu separates **global** settings (apply everywhere, never saved w
 | Bottom center long-press gesture | Skim document | What a long-press below the text, or on a progress bar at the bottom, does: **Pass through**, **Skim document**, **Toggle bookends**, **Cycle starred presets** or **Open preset library** |
 | Disable automatic clock/battery refresh | Off | Stops the once-a-minute update of the clock, battery and time-left tokens between page turns |
 | Include current page in pages-left tokens | Off | Affects `%pages_left` and `%chap_pages_left` |
+| Author name formatting | Unchanged | How every author token shows a name: **Unchanged** (as the book stores it), **First Last** (*Stephen King*) or **Last, First** (*King, Stephen*). A name stored surname first needs its comma to be recognised |
 | Notify on wake when update available | Off | Checks GitHub when you open a book or wake the device, at most once an hour, and tells you if there is a new release |
 | Installed version | | Shows the version you have. Tap it to check GitHub for a newer one and install it |
 | Auto preset by file type | No rules | See [A preset for each file type](../presets/file-types.md) |

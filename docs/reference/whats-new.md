@@ -3,9 +3,17 @@ description: What changed in recent versions of Bookends.
 ---
 # What's new
 
-These pages describe Bookends 6.1.0.
+These pages describe Bookends 6.2.0.
 
 The full history, with every fix, is on [GitHub Releases](https://github.com/AndyHazz/bookends.koplugin/releases).
+
+## 6.2.0
+
+- [Author name formatting](settings.md): show authors as **First Last**, **Last, First** or **Unchanged**, in every preset.
+- More book details work in [conditions](conditions.md), such as `[if:rating>=4]`, `[if:status=finished]` and `[if:file_count>1]`.
+- Sending one book from Calibre wirelessly no longer loses the custom columns saved on your device for the whole library. If you also use Bookshelf, update that too.
+- Presets are only saved when something has changed, and a crash while saving shouldn't lose one.
+- Ready for **Abandoned**, the reading status coming in the next KOReader release.
 
 ## 6.1.0
 

@@ -129,6 +129,7 @@
     c.day = s.weekday_short; c.invert = "no"; c.full_width = "yes";
     c.chap_time_left = 14; c.book_time_left = 225; c.session = 23; c.session_time = 23;
     c.authors = s.author_count; // [if:authors>1] counts them
+    c.rating = s.rating_number; // the number, not the stars
     c.time_today = 75; c.time_today_book = 40; c.time_week_book = 150; c.total_read_time = 11180;
     Object.keys(CALIBRE).forEach(function (k) { c["calibre{" + k + "}"] = CALIBRE[k]; });
     return c;
@@ -143,7 +144,7 @@
     return /^-?\d+(\.\d+)?$/.test(v) ? parseFloat(v) : NaN;
   }
   function evalCond(src, st) {
-    var toks = src.match(/\(|\)|"[^"]*"|[^\s()]+/g) || [], i = 0;
+    var toks = src.match(/\(|\)|(?:"[^"]*"|[^\s()"])+/g) || [], i = 0;
     function atom() {
       var t = toks[i++];
       if (t === undefined) return false;

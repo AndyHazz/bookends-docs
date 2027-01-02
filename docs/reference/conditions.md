@@ -35,6 +35,7 @@ Every key you can test in an `[if:...]` block. For how the blocks work, see [Sho
 | `highlights` | count | Number of highlights in this book (matches `%highlights`) |
 | `notes` | count | Number of notes in this book (matches `%notes`) |
 | `bookmarks` | count | Number of bookmarks in this book (matches `%bookmarks`) |
+| `annotations` | count | Highlights, notes and bookmarks together (matches `%annotations`) |
 | `speed` | pages/hr | Reading speed |
 | `session` | minutes | Session reading time (skip-aware) |
 | `session_time` | minutes | Alias for `session`, matching the `%session_time` token name |
@@ -69,7 +70,22 @@ Every key you can test in an `[if:...]` block. For how the blocks work, see [Sho
 | `title` | string | Book title (matches `%title`) - test with `[if:not title]` or `[if:title="A Book"]` |
 | `author` | string | Author (matches `%author`) |
 | `author_1` to `author_5` | string | The first to fifth author |
-| `authors` | count | Number of authors, so `[if:authors>1]` means "more than one" |
+| `author_count` | count | Number of authors, so `[if:author_count>1]` means "more than one" (matches `%author_count`) |
+| `authors` | count | The same as `author_count` |
+| `authors_short` | string | The short author list (matches `%authors_short`) |
+| `status` | unread / reading / on_hold / finished / dnf | Reading status (matches `%status`), e.g. `[if:status=finished]`. `dnf` is KOReader's Abandoned |
+| `status_label` | string | The status as shown, in your language (matches `%status_label`) |
+| `rating` | 1-5 | Your rating as a number, e.g. `[if:rating>=4]`. Empty when you haven't rated the book, so `[if:rating<3]` leaves those out |
+| `rating_number` | 1-5 | The same as `rating` |
+| `description` | string | Book description (matches `%description`). `[if:description]` means it has one |
+| `size` | string | File size as shown, e.g. `"1.4 MB"` (matches `%size`), so it can't be compared with `<` or `>` |
+| `added` | YYYY-MM-DD | The file's own date (matches `%added`). Works with `=`, not `<` or `>` |
+| `opened` | YYYY-MM-DD | When the book was last opened (matches `%opened`). Works with `=`, not `<` or `>` |
+| `favourite` | star or empty | `[if:favourite]` means the book is in Favourites (`favorite` works too) |
+| `quote` | string | A highlight from this book (matches `%quote`). `[if:quote]` means there is one |
+| `quote_source` | string | Title and author, to caption `%quote` (matches `%quote_source`) |
+| `file_num` | 1-N | This file's position in its folder (matches `%file_num`) |
+| `file_count` | count | Documents in this file's folder, so `[if:file_count>1]` hides a line for a book on its own (matches `%file_count`) |
 | `series` | string | Series, e.g. `"Foo #2"` (matches `%series`) - empty when not in a series |
 | `series_name` | string | Series name without index (matches `%series_name`) |
 | `series_num` | string | Series index, e.g. `"2"` (matches `%series_num`) |
